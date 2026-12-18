@@ -1,0 +1,2001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>openstatecraft.us — Economic Statecraft &amp; Policy Ledger</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #F7F5F0;
+      --ivory: #FFFFFF;
+      --recessed: #EFECE5;
+      --ink: #17191C;
+      --ink-soft: #454A52;
+      --ink-muted: #6C727C;
+      --hairline: #E0DBD0;
+      --hairline-strong: #CDC6B7;
+      --brass: #8F6C2E;
+      --navy: #1B2A4A;
+      --forest: #1E3D2F;
+      --dot-rust: #9E3A32;
+      --dot-ochre: #A87B28;
+      --dot-forest: #2E6A4C;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-serif-display { font-family: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif; }
+    .font-mono-tech { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+
+    .top-nav-link {
+      position: relative; padding: 0.9rem 0.25rem; font-size: 0.85rem; font-weight: 500;
+      color: var(--ink-muted); background: transparent; border: none; border-bottom: 2px solid transparent;
+      cursor: pointer; white-space: nowrap; transition: color 0.16s ease, border-color 0.16s ease;
+    }
+    .top-nav-link:hover { color: var(--ink); }
+    .top-nav-link.active { color: var(--ink); font-weight: 600; border-bottom-color: var(--brass); }
+
+    .door-card {
+      background: var(--ivory); border: 1px solid var(--hairline); border-radius: 8px; padding: 1.75rem;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .door-card:hover { transform: translateY(-2px); border-color: var(--hairline-strong); box-shadow: 0 10px 26px rgba(23, 25, 28, 0.06); }
+
+    .book-volume {
+      position: relative; display: flex; flex-direction: column; justify-content: space-between;
+      min-height: 215px; border-radius: 3px 8px 8px 3px; padding: 1.4rem 1.35rem 1.25rem 1.75rem;
+      color: #F7F5F0; cursor: pointer; text-align: left; border: 1px solid rgba(255, 255, 255, 0.07);
+      box-shadow: -4px 6px 14px rgba(18, 20, 24, 0.13), inset 10px 0 14px rgba(0, 0, 0, 0.25);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease; overflow: hidden;
+    }
+    .book-volume::before {
+      content: ""; position: absolute; inset: 0 auto 0 0; width: 11px;
+      background: linear-gradient(90deg, rgba(0,0,0,0.32), rgba(255,255,255,0.08) 55%, rgba(0,0,0,0.2));
+      border-right: 1px solid rgba(255,255,255,0.1);
+    }
+    .book-volume::after {
+      content: ""; position: absolute; top: 12px; left: 20px; right: 16px; height: 1px;
+      background: rgba(230, 201, 139, 0.38);
+    }
+    .book-volume:hover, .book-volume:focus-visible {
+      transform: translateY(-4px);
+      box-shadow: -6px 14px 24px rgba(18, 20, 24, 0.2), inset 10px 0 14px rgba(0, 0, 0, 0.25);
+      outline: none;
+    }
+    .book-volume.seeded { opacity: 0.94; min-height: 180px; }
+
+    .shelf-rule { height: 6px; border-radius: 999px; background: linear-gradient(180deg, #E6E1D6 0%, #D4CEC0 100%); margin-top: 1.25rem; }
+
+    .status-dot { display: inline-block; width: 7px; height: 7px; border-radius: 999px; margin-right: 6px; vertical-align: middle; }
+    .dot-rust { background: var(--dot-rust); }
+    .dot-ochre { background: var(--dot-ochre); }
+    .dot-forest { background: var(--dot-forest); }
+
+    .reader-backdrop {
+      position: fixed; inset: 0; z-index: 50; background: rgba(20, 22, 26, 0.56);
+      backdrop-filter: blur(3px); display: none; align-items: stretch; justify-content: center; padding: 0;
+    }
+    .reader-backdrop.open { display: flex; }
+    @media (min-width: 768px) { .reader-backdrop { padding: 1.25rem; align-items: center; } }
+
+    .reader-shell {
+      position: relative; width: 100%; max-width: 1040px; height: 100%; max-height: 100vh;
+      background: var(--paper); border: 1px solid var(--hairline); box-shadow: 0 28px 64px rgba(0, 0, 0, 0.28);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    @media (min-width: 768px) { .reader-shell { height: 92vh; max-height: 92vh; border-radius: 10px; } }
+
+    .reader-tab {
+      padding: 0.6rem 0.25rem; font-size: 0.82rem; font-weight: 500; color: var(--ink-muted);
+      background: transparent; border: none; border-bottom: 2px solid transparent; cursor: pointer;
+      white-space: nowrap; transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .reader-tab:hover { color: var(--ink); }
+    .reader-tab.active { color: var(--ink); font-weight: 600; border-bottom-color: var(--brass); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .tools-drawer {
+      position: absolute; top: 0; right: 0; bottom: 0; width: 100%; max-width: 400px;
+      background: var(--ivory); border-left: 1px solid var(--hairline-strong);
+      box-shadow: -12px 0 32px rgba(23, 25, 28, 0.14);
+      transform: translateX(100%); transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 30; display: flex; flex-direction: column;
+    }
+    .tools-drawer.open { transform: translateX(0); }
+
+    .deck-shell { border-radius: 10px; border: 1px solid var(--hairline); background: var(--ivory); overflow: hidden; }
+    .deck-stage { min-height: 360px; padding: 2.25rem 2rem; display: flex; flex-direction: column; justify-content: center; }
+    @media (min-width: 640px) { .deck-stage { padding: 2.75rem 3rem; } }
+    .deck-nav-btn {
+      padding: 0.45rem 0.9rem; border-radius: 6px; font-size: 0.78rem; font-weight: 600;
+      border: 1px solid var(--hairline-strong); background: var(--ivory); color: var(--ink);
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .deck-nav-btn:hover:not(:disabled) { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+    .deck-nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .deck-dot { width: 7px; height: 7px; border-radius: 999px; background: #D5CFC2; border: none; padding: 0; cursor: pointer; transition: all 0.15s ease; }
+    .deck-dot.active { width: 20px; background: var(--brass); }
+
+    .owner-fed { background: #EDF2F8; color: #1B2A4A; border: 1px solid #CFD9E8; }
+    .owner-state { background: #ECF5F0; color: #1E3D2F; border: 1px solid #C5DDD0; }
+    .owner-compact { background: #FAF3E6; color: #7C5819; border: 1px solid #E8D5B3; }
+    .owner-private { background: #F5EFEA; color: #5C2124; border: 1px solid #E0CEBE; }
+
+    .cl-filter-btn {
+      padding: 0.28rem 0.7rem; border-radius: 6px; font-size: 0.72rem; font-weight: 600;
+      border: 1px solid var(--hairline-strong); background: var(--ivory); color: var(--ink-soft); cursor: pointer;
+    }
+    .cl-filter-btn.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+
+    .verdict-green { background: #EEF6F1; color: #1E4D36; border: 1px solid #C6DFCF; }
+    .verdict-amber { background: #FBF5E8; color: #7A5414; border: 1px solid #E7D2A7; }
+    .verdict-rust { background: #F9EEEC; color: #842F28; border: 1px solid #E3C3BF; }
+
+    #toastBox {
+      position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 120; background: var(--ink); color: #F7F5F0;
+      padding: 0.7rem 1.1rem; border-radius: 8px; font-size: 0.82rem; font-weight: 500;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22); border: 1px solid rgba(143, 108, 46, 0.5);
+      opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    #toastBox.show { opacity: 1; transform: translateY(0); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- SLIM STICKY NAV -->
+  <header class="sticky top-0 z-30 bg-[#F7F5F0]/95 backdrop-blur border-b border-[#E0DBD0]">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 flex items-center justify-between gap-4">
+      <button type="button" onclick="navigateView('overview')" class="flex items-baseline gap-2.5 py-3.5 text-left shrink-0 cursor-pointer bg-transparent border-0">
+        <span class="font-serif-display text-xl sm:text-2xl font-bold tracking-tight text-[#17191C]">Open Statecraft</span>
+        <span class="hidden sm:inline font-mono-tech text-[11px] text-[#8F6C2E]">openstatecraft.us</span>
+      </button>
+      <nav class="flex items-center gap-5 sm:gap-7 overflow-x-auto no-scrollbar" role="tablist">
+        <button type="button" class="top-nav-link active" data-view="overview" role="tab">Overview</button>
+        <button type="button" class="top-nav-link" data-view="library" role="tab">Library</button>
+        <button type="button" class="top-nav-link" data-view="data" role="tab">Data</button>
+        <button type="button" class="top-nav-link" data-view="audits" role="tab">Audits</button>
+        <button type="button" class="top-nav-link" data-view="charter" role="tab">Charter</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    <!-- OVERVIEW -->
+    <section id="view-overview" class="view-section max-w-6xl mx-auto px-5 sm:px-8 py-14 sm:py-24">
+      <div class="max-w-3xl">
+        <p class="font-mono-tech text-[11px] uppercase tracking-[0.18em] text-[#8F6C2E] font-medium mb-4">
+          Economic Statecraft &amp; Applied Blueprints · Dec 2026
+        </p>
+        <h1 class="font-serif-display text-4xl sm:text-6xl font-semibold text-[#17191C] leading-[1.08] tracking-tight">
+          American economic statecraft, built for the long term.
+        </h1>
+        <p class="text-base sm:text-lg text-[#454A52] mt-6 leading-relaxed max-w-2xl">
+          Turning America’s ad-hoc industrial policy into something systematic, measurable, and load-bearing—through practical doctrines, empirical baselines, and regional blueprints aligning private enterprise, state stewardship, and disciplined federal platforms.
+        </p>
+        <div class="flex flex-wrap items-center gap-3 mt-8">
+          <button type="button" onclick="navigateView('library')" class="px-5 py-2.5 rounded-md bg-[#17191C] hover:bg-[#2A2E34] text-white text-sm font-medium transition cursor-pointer">
+            Explore the Library
+          </button>
+          <button type="button" onclick="navigateView('data')" class="px-5 py-2.5 rounded-md border border-[#CDC6B7] bg-white hover:bg-[#EFECE5] text-[#17191C] text-sm font-medium transition cursor-pointer">
+            2026 Baseline Data
+          </button>
+        </div>
+      </div>
+
+      <div class="border-t border-[#E0DBD0] my-14 sm:my-16"></div>
+
+      <div>
+        <div class="mb-7">
+          <p class="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-[#6C727C] font-medium">Choose Your Path</p>
+          <h2 class="font-serif-display text-2xl sm:text-3xl font-semibold text-[#17191C] mt-1">Three ways into the platform</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="door-card border-t-2 border-t-[#1B2A4A]">
+            <div>
+              <div class="font-mono-tech text-[11px] uppercase tracking-wider text-[#1B2A4A] font-medium mb-2">Path I · Institutional Core</div>
+              <h3 class="font-serif-display text-2xl font-bold text-[#17191C]">Policy &amp; Capital</h3>
+              <p class="text-sm text-[#454A52] mt-2.5 leading-relaxed">
+                For Senate staff, state PUC commissioners, and infrastructure investors. Opens directly to <em>Federal Capitalism (v1.5)</em> and applied blueprints.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-[#EFECE5] flex flex-col gap-2">
+              <button type="button" onclick="navigateView('library')" class="text-left text-xs font-semibold text-[#1B2A4A] hover:underline cursor-pointer bg-transparent border-0 p-0">
+                Open Library &rarr;
+              </button>
+              <button type="button" onclick="openDossier('federal-capitalism', 'intro')" class="text-left text-xs text-[#6C727C] hover:text-[#17191C] cursor-pointer bg-transparent border-0 p-0">
+                Start Federal Capitalism Briefing (7 slides)
+              </button>
+            </div>
+          </div>
+
+          <div class="door-card border-t-2 border-t-[#1E3D2F]">
+            <div>
+              <div class="font-mono-tech text-[11px] uppercase tracking-wider text-[#1E3D2F] font-medium mb-2">Path II · Operational Blueprint</div>
+              <h3 class="font-serif-display text-2xl font-bold text-[#17191C]">Field Execution</h3>
+              <p class="text-sm text-[#454A52] mt-2.5 leading-relaxed">
+                For builders, state officials, and operators. Step through <em>Reclamation 2.0</em> for the Mountain West or track its 34-task execution checklist.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-[#EFECE5] flex flex-col gap-2">
+              <button type="button" onclick="openDossier('reclamation-2', 'intro')" class="text-left text-xs font-semibold text-[#1E3D2F] hover:underline cursor-pointer bg-transparent border-0 p-0">
+                Launch Reclamation 2.0 Deck (12 slides) &rarr;
+              </button>
+              <button type="button" onclick="openDossier('reclamation-2', 'checklist')" class="text-left text-xs text-[#6C727C] hover:text-[#17191C] cursor-pointer bg-transparent border-0 p-0">
+                Open 34-Task Execution Checklist
+              </button>
+            </div>
+          </div>
+
+          <div class="door-card border-t-2 border-t-[#8F6C2E]">
+            <div>
+              <div class="font-mono-tech text-[11px] uppercase tracking-wider text-[#8F6C2E] font-medium mb-2">Path III · Evidence &amp; Redlines</div>
+              <h3 class="font-serif-display text-2xl font-bold text-[#17191C]">2026 Data &amp; Audits</h3>
+              <p class="text-sm text-[#454A52] mt-2.5 leading-relaxed">
+                Inspect the 7 Vital Signs macro ledger, Public Enterprise balance sheets, and interactive 60-Second Audit Scorecards for live bill review.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-[#EFECE5] flex flex-col gap-2">
+              <button type="button" onclick="navigateView('data')" class="text-left text-xs font-semibold text-[#8F6C2E] hover:underline cursor-pointer bg-transparent border-0 p-0">
+                Inspect 2026 Macro Baseline &rarr;
+              </button>
+              <button type="button" onclick="navigateView('audits')" class="text-left text-xs text-[#6C727C] hover:text-[#17191C] cursor-pointer bg-transparent border-0 p-0">
+                Open 60-Second Audit Scorecards
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-14 pt-6 border-t border-[#E0DBD0] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#6C727C] font-mono-tech">
+        <span>1 Core Doctrine · 3 Applied Blueprints · 2 Embedded Briefings · 2 Audit Scorecards</span>
+        <span>Open plain-English .md Agent Packs · Canonical v1.x Trunk</span>
+      </div>
+    </section>
+
+    <!-- LIBRARY -->
+    <section id="view-library" class="view-section hidden max-w-6xl mx-auto px-5 sm:px-8 py-12 sm:py-16 space-y-14">
+      <div class="border-b border-[#E0DBD0] pb-8">
+        <p class="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-[#8F6C2E] font-medium mb-1">Canonical Library</p>
+        <h2 class="font-serif-display text-3xl sm:text-4xl font-semibold text-[#17191C]">Core Doctrine &amp; Applied Blueprints</h2>
+        <p class="text-sm text-[#454A52] mt-2 max-w-xl">
+          Select any volume for a clean, single-column reading dossier. Agent Packs, prompt starters, and contribution tickets live inside each volume's collapsible <em>Tools &amp; Agent Pack</em> drawer.
+        </p>
+      </div>
+
+      <div class="space-y-6">
+        <div>
+          <h3 class="font-serif-display text-2xl font-semibold text-[#17191C]">Doctrine</h3>
+          <p class="text-xs text-[#6C727C] mt-0.5">Institutional framework and fiscal guardrails</p>
+        </div>
+        <div id="shelfDoctrine" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        <div class="shelf-rule"></div>
+      </div>
+
+      <div class="space-y-8">
+        <div>
+          <h3 class="font-serif-display text-2xl font-semibold text-[#17191C]">Applied Blueprints</h3>
+          <p class="text-xs text-[#6C727C] mt-0.5">Regional programs compiling Federal Capitalism into power, water, land, and capital stacks</p>
+        </div>
+        <div>
+          <div class="font-mono-tech text-[10px] uppercase tracking-widest text-[#1E3D2F] font-semibold mb-3">Flagship (Ready)</div>
+          <div id="shelfBlueprintsFlagship" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+        <div>
+          <div class="font-mono-tech text-[10px] uppercase tracking-widest text-[#6C727C] font-semibold mb-3">Seeded (In Development)</div>
+          <div id="shelfBlueprintsSeeded" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </div>
+        <div class="shelf-rule"></div>
+      </div>
+    </section>
+
+    <!-- DATA -->
+    <section id="view-data" class="view-section hidden max-w-6xl mx-auto px-5 sm:px-8 py-12 sm:py-16 space-y-12">
+      <div class="border-b border-[#E0DBD0] pb-7">
+        <p class="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-[#8F6C2E] font-medium mb-1">Empirical Baseline · Dec 2026</p>
+        <h2 class="font-serif-display text-3xl sm:text-4xl font-semibold text-[#17191C]">2026 Macro Baseline &amp; 7 Vital Signs</h2>
+        <p class="text-sm text-[#454A52] mt-2 max-w-2xl">
+          Key balance-sheet indicators anchored in BEA, CBO, Federal Reserve Z.1, LBNL, USGS, and late-2026 statutory milestones.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div class="bg-white border border-[#E0DBD0] rounded-lg p-4">
+          <div class="text-[11px] text-[#6C727C]"><span class="status-dot dot-rust"></span>Net Interest</div>
+          <div class="font-serif-display text-2xl font-bold text-[#17191C] mt-1">$1.05T</div>
+          <div class="text-[11px] text-[#6C727C]">vs. $965B Defense</div>
+        </div>
+        <div class="bg-white border border-[#E0DBD0] rounded-lg p-4">
+          <div class="text-[11px] text-[#6C727C]"><span class="status-dot dot-rust"></span>Grid Queue</div>
+          <div class="font-serif-display text-2xl font-bold text-[#17191C] mt-1">61 mo</div>
+          <div class="text-[11px] text-[#6C727C]">2,061 GW active</div>
+        </div>
+        <div class="bg-white border border-[#E0DBD0] rounded-lg p-4">
+          <div class="text-[11px] text-[#6C727C]"><span class="status-dot dot-rust"></span>1st-Time Buyer</div>
+          <div class="font-serif-display text-2xl font-bold text-[#17191C] mt-1">Age 40</div>
+          <div class="text-[11px] text-[#6C727C]">6.5% U40 · 1.60 TFR</div>
+        </div>
+        <div class="bg-white border border-[#E0DBD0] rounded-lg p-4">
+          <div class="text-[11px] text-[#6C727C]"><span class="status-dot dot-forest"></span>State Plant</div>
+          <div class="font-serif-display text-2xl font-bold text-[#17191C] mt-1">$11.6T</div>
+          <div class="text-[11px] text-[#6C727C]">$3.7T debt (1/10th Fed)</div>
+        </div>
+        <div class="bg-white border border-[#E0DBD0] rounded-lg p-4">
+          <div class="text-[11px] text-[#6C727C]"><span class="status-dot dot-ochre"></span>Mfg Pipeline</div>
+          <div class="font-serif-display text-2xl font-bold text-[#17191C] mt-1">$1.76–2.23T</div>
+          <div class="text-[11px] text-[#6C727C]">427 non-AI projects</div>
+        </div>
+        <div class="bg-white border border-[#E0DBD0] rounded-lg p-4">
+          <div class="text-[11px] text-[#6C727C]"><span class="status-dot dot-ochre"></span>Federal Land</div>
+          <div class="font-serif-display text-2xl font-bold text-[#17191C] mt-1">640M ac</div>
+          <div class="text-[11px] text-[#6C727C]">Booked at $0 (SFFAS 59)</div>
+        </div>
+      </div>
+
+      <div class="bg-white border border-[#E0DBD0] rounded-lg overflow-hidden">
+        <div class="px-6 py-4 border-b border-[#EFECE5] flex items-center justify-between flex-wrap gap-2">
+          <h3 class="font-serif-display text-xl font-semibold text-[#17191C]">The 7 Vital Signs Telemetry Ledger</h3>
+          <span class="font-mono-tech text-[11px] text-[#6C727C]">Updated December 2026</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead class="bg-[#FAF8F4] border-b border-[#E0DBD0] font-mono-tech text-[10px] uppercase tracking-wider text-[#6C727C]">
+              <tr>
+                <th class="px-6 py-3">Vital Sign</th>
+                <th class="px-6 py-3">2026 Reading</th>
+                <th class="px-6 py-3">Signal</th>
+                <th class="px-6 py-3">Diagnostic Context</th>
+              </tr>
+            </thead>
+            <tbody id="dataVitalRows" class="divide-y divide-[#EFECE5]"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white border border-[#E0DBD0] rounded-lg p-6 space-y-2.5">
+          <div class="font-mono-tech text-[10px] uppercase tracking-wider text-[#1B2A4A] font-semibold">Public Enterprise Balance-Sheet Inversion</div>
+          <p class="text-sm text-[#454A52] leading-relaxed">
+            State and local governments own <strong>$11.61T</strong> in physical infrastructure (<strong>3.3&times;</strong> the federal government’s $3.55T) at <strong>1/10th</strong> the debt ($3.7T vs. $35.7T). Meanwhile, Washington books <strong>640M federal acres at $0</strong> (SFFAS 59) and 261.5M oz gold at $11B (~$1T market)—unlocking active asset stewardship as a third fiscal lever.
+          </p>
+        </div>
+        <div class="bg-white border border-[#E0DBD0] rounded-lg p-6 space-y-2.5">
+          <div class="font-mono-tech text-[10px] uppercase tracking-wider text-[#1E3D2F] font-semibold">Late-2026 Inflection: BAAJA &amp; $2T Pipeline</div>
+          <p class="text-sm text-[#454A52] leading-relaxed">
+            <strong>BAAJA</strong> (signed Dec 3, 2026) compressed NEPA litigation to 150 days, barred procedural vacatur, and unlocked FERC &ge;230 kV backstop siting. Alongside <strong>$1.76T–$2.23T</strong> in announced non-AI factory pledges (427 projects), the bottleneck now shifts downstream to transformers, skilled trades, and state PUCs across a <strong>3–7 yr air pocket</strong>.
+          </p>
+        </div>
+      </div>
+
+      <!-- POLICY LEDGER -->
+      <div class="bg-white border border-[#E0DBD0] rounded-lg overflow-hidden">
+        <div class="px-6 py-4 border-b border-[#EFECE5] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="font-serif-display text-xl font-semibold text-[#17191C]">Policy Ledger · 6 Live Federal Instruments</h3>
+            <p class="text-xs text-[#6C727C] mt-0.5">A starter audit of Washington’s implied industrial policy. Independent specialists and graduate students can claim any row to audit quarterly.</p>
+          </div>
+          <span class="font-mono-tech text-[11px] text-[#8F6C2E] shrink-0">Quarterly Audit Queue</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead class="bg-[#FAF8F4] border-b border-[#E0DBD0] font-mono-tech text-[10px] uppercase tracking-wider text-[#6C727C]">
+              <tr>
+                <th class="px-6 py-3">Instrument / Act</th>
+                <th class="px-6 py-3">Problem Targeted</th>
+                <th class="px-6 py-3">Strength &amp; Key Gap</th>
+                <th class="px-6 py-3">Status</th>
+              </tr>
+            </thead>
+            <tbody id="policyLedgerRows" class="divide-y divide-[#EFECE5]"></tbody>
+          </table>
+        </div>
+      </div>
+
+            <details class="bg-white border border-[#E0DBD0] rounded-lg overflow-hidden">
+        <summary class="px-6 py-4 font-serif-display text-lg font-semibold text-[#17191C] cursor-pointer hover:bg-[#FAF8F4]">
+          10 Audited Geological Strata of American Economic Thought
+        </summary>
+        <div class="px-6 pb-5 overflow-x-auto border-t border-[#EFECE5]">
+          <table class="w-full text-left border-collapse text-xs mt-3">
+            <thead>
+              <tr class="border-b border-[#E0DBD0] font-mono-tech text-[10px] uppercase text-[#6C727C]">
+                <th class="py-2 pr-4">Stratum</th>
+                <th class="py-2 pr-4">Retain</th>
+                <th class="py-2">Prune</th>
+              </tr>
+            </thead>
+            <tbody id="dataStrataRows" class="divide-y divide-[#EFECE5]"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <!-- AUDITS -->
+    <section id="view-audits" class="view-section hidden max-w-5xl mx-auto px-5 sm:px-8 py-12 sm:py-16 space-y-10">
+      <div class="border-b border-[#E0DBD0] pb-7">
+        <p class="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-[#8F6C2E] font-medium mb-1">Interactive Decision Filters</p>
+        <h2 class="font-serif-display text-3xl sm:text-4xl font-semibold text-[#17191C]">60-Second Audit Scorecards</h2>
+        <p class="text-sm text-[#454A52] mt-2 max-w-2xl">
+          Pressure-test a legislative bill, financing structure, or regional project against <em>Federal Capitalism (v1.5)</em> and <em>Reclamation 2.0 (v1.6)</em>, then copy a formatted Markdown brief.
+        </p>
+      </div>
+      <div id="auditsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+    </section>
+
+    <!-- CHARTER -->
+    <section id="view-charter" class="view-section hidden max-w-4xl mx-auto px-5 sm:px-8 py-12 sm:py-16 space-y-8">
+      <div class="border-b border-[#E0DBD0] pb-7">
+        <p class="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-[#8F6C2E] font-medium mb-1">Institutional Charter</p>
+        <h2 class="font-serif-display text-3xl sm:text-4xl font-semibold text-[#17191C]">Method, Governance &amp; Principles</h2>
+        <p class="text-sm text-[#454A52] mt-2 leading-relaxed">
+          Plain institutional language for Senate chiefs of staff, state PUC commissioners, infrastructure investors, engineers, and operators.
+        </p>
+      </div>
+      <div class="space-y-6 text-[15px] text-[#353940] leading-relaxed">
+        <div class="bg-white border border-[#E0DBD0] rounded-lg p-7 space-y-3">
+          <div class="font-mono-tech text-[10px] uppercase tracking-wider text-[#8F6C2E] font-semibold">I. Mission</div>
+          <h3 class="font-serif-display text-2xl font-semibold text-[#17191C]">A Shared Reference Point for Builders and Policymakers</h3>
+          <p>
+            Neither a corporate hierarchy nor a government agency, <strong>openstatecraft.us</strong> is an open-source reference library built to host empirical telemetry, policy audits, and executable blueprints for American economic statecraft.
+          </p>
+        </div>
+        <div class="bg-white border border-[#E0DBD0] rounded-lg p-7 space-y-3">
+          <div class="font-mono-tech text-[10px] uppercase tracking-wider text-[#1B2A4A] font-semibold">II. Governance Model</div>
+          <h3 class="font-serif-display text-2xl font-semibold text-[#17191C]">Open at the Edge, Curated at the Trunk</h3>
+          <p>
+            Built on the Linux-kernel model: <strong>radically open at the edge</strong> through downloadable plain-English <code>.md</code> Agent Packs for independent analysts and AI workflows, and <strong>curated at the canonical trunk</strong> (<code>v1.x</code> releases) with transparent changelogs and attribution ledgers.
+          </p>
+          <p class="text-sm text-[#454A52] pt-2 border-t border-[#EFECE5] leading-relaxed">
+            In the American (Tocquevillean) tradition of voluntary associations, independent specialists, graduate students, and builders collaborate openly at the edge under strict editorial curation on the canonical trunk. Three governance guardrails keep quality high: hard merge gates requiring a real artifact, fiscal discipline, and plain English; strict separation between parallel drafting and human-signed trunk writes; and dual attribution distinguishing <code>originator</code> judgment from <code>agent_assist</code> support.
+          </p>
+          <div class="pt-1 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#454A52]"><a href="CONTRIBUTING.md" class="underline underline-offset-2 decoration-[#C8C0B0] hover:text-[#17191C]">Read CONTRIBUTING.md</a><a href="https://github.com/energeia777/openstatecraft-us/issues/new?template=claim_policy_ledger.yml" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 decoration-[#C8C0B0] hover:text-[#17191C]">Claim a Policy Ledger Row</a><a href="https://github.com/energeia777/openstatecraft-us/issues/new?template=redline_submission.yml" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 decoration-[#C8C0B0] hover:text-[#17191C]">Submit a Redline</a></div>
+        </div>
+        <div class="bg-white border border-[#E0DBD0] rounded-lg p-7 space-y-3">
+          <div class="font-mono-tech text-[10px] uppercase tracking-wider text-[#1E3D2F] font-semibold">III. Design Standard</div>
+          <h3 class="font-serif-display text-2xl font-semibold text-[#17191C]">Material Reality &amp; Fiscal Discipline</h3>
+          <p>
+            Grounded in physical reality, balance-sheet rigor, and constitutional federalism—prioritizing revolving credit, permitting unlocks, hard state budgets, <em>Shearing Layers</em> (100-year foundations paired with 5-year modular technology), and an impersonal constitutional floor over open-ended deficit grants.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-[#E0DBD0] bg-[#EFECE5] mt-10">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#6C727C]">
+      <div><strong class="text-[#17191C]">Open Statecraft</strong> · <code>openstatecraft.us</code> · Long-form civilizational &amp; philosophical theory lives separately at <strong>opentheory.us</strong>.</div>
+      <div class="font-mono-tech text-[11px] flex flex-wrap items-center gap-3"><span>Vol. I v1.5 · Blueprints v1.6 · Dec 2026</span><span class="text-[#C8C0B0]">·</span><a href="CONTRIBUTING.md" class="hover:text-[#17191C] underline underline-offset-2 decoration-[#C8C0B0]">CONTRIBUTING.md</a><span class="text-[#C8C0B0]">·</span><a href="https://github.com/energeia777/openstatecraft-us" target="_blank" rel="noopener noreferrer" class="hover:text-[#17191C] underline underline-offset-2 decoration-[#C8C0B0]">GitHub</a></div>
+    </div>
+  </footer>
+
+  <!-- SINGLE-COLUMN DOSSIER READER MODAL -->
+  <div id="dossierModal" class="reader-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="reader-shell">
+      <div class="px-5 sm:px-8 py-4 bg-white border-b border-[#E0DBD0] flex items-center justify-between gap-4 shrink-0">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 text-[11px] font-mono-tech text-[#6C727C]">
+            <span id="modalVolLabel" class="uppercase tracking-wider text-[#8F6C2E] font-medium"></span>
+            <span>·</span>
+            <span id="modalVersion"></span>
+          </div>
+          <h2 id="modalTitle" class="font-serif-display text-2xl sm:text-3xl font-bold text-[#17191C] truncate"></h2>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="toggleToolsBtn" class="px-3.5 py-1.5 rounded-md text-xs font-semibold border border-[#CDC6B7] bg-[#F7F5F0] hover:bg-[#EFECE5] text-[#17191C] cursor-pointer">Tools &amp; Agent Pack</button>
+          <button type="button" id="closeModalBtn" class="px-3 py-1.5 rounded-md text-xs font-semibold bg-[#17191C] hover:bg-[#2E3238] text-white cursor-pointer">Close</button>
+        </div>
+      </div>
+      <div id="readerTabsBar" class="hidden px-5 sm:px-8 bg-[#FAF8F4] border-b border-[#E0DBD0] overflow-x-auto no-scrollbar shrink-0">
+        <div id="readerTabsList" class="flex items-center gap-6" role="tablist"></div>
+      </div>
+      <div class="flex-1 overflow-y-auto px-5 sm:px-8 py-8 sm:py-10">
+        <div id="readerContent" class="max-w-3xl mx-auto space-y-6"></div>
+      </div>
+      <aside id="toolsDrawer" class="tools-drawer" aria-label="Tools and Agent Pack">
+        <div class="px-5 py-4 border-b border-[#E0DBD0] bg-[#FAF8F4] flex items-center justify-between">
+          <div>
+            <div class="font-mono-tech text-[10px] uppercase tracking-wider text-[#8F6C2E] font-semibold">Agent Layer</div>
+            <h3 class="font-serif-display text-xl font-bold text-[#17191C]">Tools &amp; Agent Pack</h3>
+          </div>
+          <button type="button" id="closeToolsBtn" class="px-2.5 py-1 rounded border border-[#CDC6B7] bg-white hover:bg-[#EFECE5] text-xs font-semibold cursor-pointer">Done</button>
+        </div>
+        <div id="toolsDrawerBody" class="flex-1 overflow-y-auto p-5 space-y-5"></div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="toastBox" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+      var VITAL_SIGNS = [
+  {
+    "id": 1,
+    "name": "Net Fixed Private Investment",
+    "reading": "4.8% of GDP ($1.60T ann., Q3 2026)",
+    "status": "Amber",
+    "badge": "badge-amber",
+    "note": "Rebounding on AI/compute capex, but depreciation eats ~$3.4T–$4.1T/yr and non-AI physical structures lag."
+  },
+  {
+    "id": 2,
+    "name": "Industrial Power & Queue Wait",
+    "reading": "+3.5% Load · 61-Mo Median Queue",
+    "status": "Red Alert",
+    "badge": "badge-red",
+    "note": "2,061 GW active queue (only 2% annual throughput); 67% of new load concentrating in fast-build states (TX/LA/OK/AR)."
+  },
+  {
+    "id": 3,
+    "name": "Net Interest vs. Defense",
+    "reading": "$1,052B Interest > $965B Defense",
+    "status": "Deteriorating",
+    "badge": "badge-red",
+    "note": "Ferguson’s Law triggered. Big 3 entitlements + net interest consume >85% of federal tax revenue; deficit grants are dead."
+  },
+  {
+    "id": 4,
+    "name": "Under-40 Ownership & COTI",
+    "reading": "6.5% Wealth · Age 40 1st Buyer · ~61 Wks",
+    "status": "Historic Strain",
+    "badge": "badge-red",
+    "note": "Under-40 wealth share halved since 1989 (12.0%). Layer 6 housing and care costs lock young families out of ownership."
+  },
+  {
+    "id": 5,
+    "name": "Fertility (TFR) & Prime-Age Men",
+    "reading": "1.60 TFR (Record Low) · ~89% Male LFPR",
+    "status": "Red / Amber",
+    "badge": "badge-red",
+    "note": "77% of 2025 payroll growth was healthcare/social assistance while manufacturing shed jobs; demographic base shrinking."
+  },
+  {
+    "id": 6,
+    "name": "Federal Grants % of State Budgets",
+    "reading": "~34% of Spending · 22.6% State Reserves",
+    "status": "Normalizing",
+    "badge": "badge-amber",
+    "note": "Down from 38% COVID peak but far above pre-2000 (~22%). Strong reserves give states room to reassert autonomy."
+  },
+  {
+    "id": 7,
+    "name": "Adversarial Chokepoint Reliance",
+    "reading": "93% Rare Earths Exported · 30-36 Mo LPTs",
+    "status": "Deep Red",
+    "badge": "badge-red",
+    "note": "100% import-reliant on 13 of 60 critical minerals; ~90% GOES steel reliance; <0.1% commercial ship tonnage."
+  }
+];
+      var GEOLOGICAL_STRATA = [
+  [
+    "1. Classical Commercial",
+    "Property, patents, Commerce Clause, impersonal trust",
+    "Blindness to foreign statecraft & chokepoints"
+  ],
+  [
+    "2. American System",
+    "Deliberate capacity-building, land-grants, corridors",
+    "Permanent protectionism shielding lazy incumbents"
+  ],
+  [
+    "3. Anti-Monopoly",
+    "Vigilance against concentrated private & public bigness",
+    "Small-is-always-beautiful nostalgia crippling scale"
+  ],
+  [
+    "4. Progressive Inst.",
+    "Legal rules, NBER measurement, utility standards",
+    "Insulated technocratic hubris immune to feedback"
+  ],
+  [
+    "5. Keynesian Macro",
+    "Counter-cyclical liquidity backstops & stabilizers",
+    "Chronic peacetime deficits & demand-only fixation"
+  ],
+  [
+    "6. Social Insurance",
+    "Catastrophic household risk-pooling & mobility floor",
+    "Unfunded autopilot ratchets & benefit cliffs"
+  ],
+  [
+    "7. Schumpeterian R&D",
+    "DARPA/frontier R&D, creative destruction, COTS",
+    "Treating software as sufficient while offshoring steel"
+  ],
+  [
+    "8. Austrian Realism",
+    "Price system as social tech & dispersed knowledge",
+    "Dogmatic anti-state purity ignoring sovereign container"
+  ],
+  [
+    "9. Chicago Pruning",
+    "Dismantling captured cartels & monetary discipline",
+    "Treating cheap consumer unit-price as sole metric"
+  ],
+  [
+    "10. Public Choice / NIE",
+    "Hard budgets, polycentric compacts, anti-capture",
+    "Cynicism assuming all collective statecraft fails"
+  ]
+];
+      var VOLUMES = [
+  {
+    "id": "federal-capitalism",
+    "shelf": "doctrines",
+    "flagship": true,
+    "volLabel": "VOL. I · DOCTRINE",
+    "version": "v1.5 · Canonical Trunk",
+    "title": "Federal Capitalism",
+    "subtitle": "American Economic Statecraft, The 2026 Macro Ledger & The Great Rebalancing",
+    "runsOn": "Core Engine · Tectonic Realism",
+    "spineColor": "linear-gradient(160deg, #1B2A4A 0%, #0F1A30 100%)",
+    "tagline": "Aligning competitive private enterprise, state stewardship, and disciplined federal platforms for durable sovereign capacity.",
+    "twentyWords": "Federal Capitalism is American economic statecraft: aligning competitive private enterprise, state stewardship, and disciplined federal platforms for durable sovereign capacity.",
+    "twoHundredWords": "America never built a continental superpower through pure laissez-faire or top-down central planning. From Hamilton’s internal improvements and western reclamation to Cold War R&D, American prosperity has always run on Federal Capitalism: the deliberate fusion of a compounding private market engine with a polycentric constitutional republic. Capitalism supplies the discovery and wealth engine—private property, specialization, the price system, fierce co-opetition, and productive liquidity. American federalism supplies the disciplined container—a continental common market under one external shield, divided across fifty states, interstate compacts, and local districts bound by hard budgets, citizen exit rights, and an impersonal constitutional floor. Today, that equilibrium is decaying from four directions: unitary federal bloat, sovereign abdication, local NIMBY veto-cracy, and extractive financialization. Federal Capitalism restores the balance through The Great Rebalancing—using layered capital stacks, permitting unlocks, state execution, and fiscally disciplined credit/off-takes to rebuild durable physical production and broad civic ownership.",
+    "changelog": [
+      "v1.5 (Dec 2026): Integrated 2026 Macro Ledger, 7 Vital Signs Telemetry, Public Enterprise Balance Sheets, BAAJA (Dec 3, 2026), $2T Non-AI Pipeline, Continental Substrate (8 Macro-Regions), State Action Playbook (Tenant-Exit Test & State SWFs), and Beckert’s 4th Adaptive Mechanism.",
+      "v1.4: Absorbed 5 Antipode Steelman upgrades (Productive Liquidity, Shearing Layers, Systemic Tail-Risk Carve-Out, Cyber-Physical Synthesis, Impersonal Constitutional Floor).",
+      "v1.3: Added 3-Gate Necessity Test, Fiscal Realism Rule, Constitutional Override Rule, Live Coalition Fault Lines, and 2 Worked Audits.",
+      "v1.0–v1.2: Seeded Two Interlocking 3-Layer Stacks, 4 Failure Modes, and 10 Audited Geological Strata."
+    ],
+    "ledger": [
+      "Chief Architect — Core Two-Stack Synthesis, Continental Substrate & State SWF Framework",
+      "Sven Beckert Audit (Track A) — Civic & Social Feedback (4th Adaptive Mechanism) & Mercantile Arbitrage Reversion",
+      "2026 Telemetry Sync (Track A) — BEA/CBO/Fed Z.1/LBNL/USGS/BAAJA Empirical Baseline"
+    ],
+    "promptStarters": [
+      {
+        "title": "1. Live Bill Redline (48-Hour Capitol Hill / Statehouse Audit)",
+        "prompt": "Act as an Open Statecraft analyst using Federal Capitalism v1.5. Audit the following legislative bill against: (1) the 3-Gate Necessity Test, (2) the Fiscal Realism Rule (revolving credit/off-takes vs. deficit grants), (3) the 4 Failure Modes, and (4) the Constitutional Override / Hold-Harmless Grant rules. Output a 300-word Verdict + 3 surgical statutory redlines."
+      },
+      {
+        "title": "2. 3-Layer Capital Stack & Tenant-Exit Audit",
+        "prompt": "Using Federal Capitalism v1.5 and the State Action Playbook, structure a 3-layer capital stack (Federal credit/off-take + State/SWF general-use platform + Private Layer 1–3 builders/insurers) for the following industrial project. Explicitly test it against the Tenant-Exit Test and Shearing Layers."
+      },
+      {
+        "title": "3. Macro-Region & Coalition Stress-Test",
+        "prompt": "Map this policy proposal onto the 8 Continental Macro-Regions and the 4 Live Coalition Fault Lines in Federal Capitalism v1.5. Identify which political/operator tribes will back it, where the J-Curve transition pain hits, and what Layer 6 cost-deflation move must pair with it."
+      }
+    ],
+    "trackA": [
+      "DOE LPO / Project Finance: Where federal credit underwriting currently clashes with private Layer 2 syndication.",
+      "State PUCs & RTO Queues: Post-BAAJA bottlenecks in PJM, MISO, and ERCOT interconnection.",
+      "Private Reinsurance & Surety (Layer 3): Concrete cases where catastrophe underwriting quietly gates heavy builds."
+    ],
+    "trackB": [
+      "FOAK Capital-Stack Template: Blending DOE LPO guarantees, State SWF equity (5–15%), and Layer 3 surety for $250M–$1B builds.",
+      "4-Bill State Rebalancing Pack: Model statutory text for CON-law repeal, starter-home preemption, host-county revenue sharing, and licensing reciprocity.",
+      "Hold-Harmless + Growth-Pool Grant Formulas: Statutory language passing South Dakota v. Dole germaneness."
+    ],
+    "agentPack": "# OPEN STATECRAFT AGENT PACK — VOL. I: FEDERAL CAPITALISM (v1.5)\nSource: openstatecraft.us | Updated: December 2026\n\n## 20-WORD DEFINITION\nFederal Capitalism is American economic statecraft: aligning competitive private enterprise, state stewardship, and disciplined federal platforms for durable sovereign capacity.\n\n## CORE ARCHITECTURE\n1. Capitalism (Compounding Engine): Private property, impersonal trust, limited liability; recursive surplus, cyber-physical synthesis, specialization, price system, co-opetition; entrepreneurship, productive liquidity, P&L pruning, and Civic & Social Feedback (4th adaptive mechanism).\n2. American Federalism (Constitutional Container): Continental common market, horizontal interstate compacts, 38,000+ special districts; continental asymmetry & local legibility; hard budget constraints, exit rights, impersonal constitutional floor, polycentric experimentation.\n3. Precision Guardrails: 3-Gate Necessity Test (Systemic Criticality + >3-yr Re-Entry Lag + Adversarial Chokepoint); Fiscal Realism Rule (credit/off-takes/permitting over deficit grants); Systemic Tail-Risk Carve-Out; Shearing Layers (100-yr foundation / 5-yr modular tech); Constitutional Override Rule (interstate corridors + shot clock + host-county revenue sharing).\n4. Four Failure Modes: (1) Hyper-Centralization, (2) Sovereign Abdication, (3) Parochial Veto-cracy, (4) Financialization Trap (reversion from industrial compounding to mercantile/rentier arbitrage).\n\n## 2026 QUANTITATIVE BASELINE & 7 VITAL SIGNS\n- Nominal GDP: $33.06T | Federal Deficit: $1.99T (6.2% GDP) | Net Interest ($1.052T) > Defense ($965B) [Ferguson Law].\n- Public Enterprise Inversion: State/local governments own $11.61T physical infrastructure (3.3x federal $3.55T) at 1/10th the debt ($3.7T vs $35.7T), with 22.6% reserves. Federal government books 640M acres at $0 (SFFAS 59).\n- Vital Signs: Net Fixed Investment 4.8% GDP (AI-skewed); 61-mo grid queues; Age-40 first-time homebuyer & 6.5% U40 wealth share; 1.60 TFR; 34% federal grant share of state budgets; 93% U.S. rare earths exported for refining & 30-36 mo LPT lead times.\n- Late-2026 Inflection: BAAJA Permitting Reform (signed Dec 3, 2026: 150-day NEPA litigation, FERC >=230kV backstop) + $1.76T-$2.23T announced non-AI manufacturing pipeline (3-7 yr announcement-to-steel air pocket).\n\n## THE GREAT REBALANCING & STATE ACTION PLAYBOOK\n- 5 Goals: (1) Firm Power & Grid Abundance, (2) 3-Gate Sovereign Industrial Depth, (3) Broad Physical Ownership, (4) Layer 6 Everyday Cost-Deflation (zero federal subsidies), (5) Fiscal Solvency & Productive Liquidity.\n- Sober State Industrial Policy: Apply the Tenant-Exit Test (bias capital to general-use plumbed megasites, shared corridors, firm power/water); kill machinery/inventory taxes; deploy State Infrastructure Banks & 5-15% State SWF real-asset slices under independent fiduciaries.\n- 5 Pressure Levers: State Execution Scorecards, Hold-Harmless + Growth-Pool Grant Flips, Industrial Siting Leverage, Horizontal Compacts, Model State Playbooks."
+  },
+  {
+    "id": "reclamation-2",
+    "shelf": "blueprints",
+    "flagship": true,
+    "volLabel": "BLUEPRINT I · MOUNTAIN WEST",
+    "version": "v1.6 · Flagship Blueprint",
+    "title": "Reclamation 2.0",
+    "subtitle": "Developing the Mountain West: Water, Baseload Power, Land, Bedrock & Living Ecosystems",
+    "runsOn": "Runs On: Vol. I (v1.5) · Vol. II (v1.3) · Vol. V",
+    "spineColor": "linear-gradient(160deg, #7C3F23 0%, #4A2311 100%)",
+    "tagline": "Transforming the Mountain West’s water, power, land, bedrock, and ecosystems into a hardened, self-financing citadel of living abundance.",
+    "twentyWords": "Reclamation 2.0 transforms the Mountain West’s water, power, land, bedrock, and ecosystems into a hardened, self-financing citadel of living abundance.",
+    "twoHundredWords": "A century after the 1902 Newlands Reclamation Act, the Mountain West faces a 2026–2028 Colorado River reckoning (12.3 maf actual flow vs. 15 maf compact), 45.9% federal land gridlock booked at $0, and acute critical-mineral refining exposure. Reclamation 2.0 breaks the sterile deadlock between passive preservation and ugly sprawl via five closed-loop physical pillars: (1) Firm Baseload First (EGS geothermal like Fervo’s Cape Station + Coal-to-Nuclear SMRs + BAAJA transmission), (2) The Pacific Desalination Shield (500k–1M AF/yr nuclear-paired SoCal/Baja desal retiring equivalent Colorado River draws upstream), (3) SNPLMA 2.0 Sovereign Land Unlocks (starter homes + constitutional Freedom/Charter Cities funding a 70/15/15 revolving bank), (4) Critical Minerals & Subterranean Hardening (leveraging continental defense-in-depth and Western bedrock to harden strategic industry underground while preserving surface vistas), and (5) Active Ecological Engineering (BDAs, active forestry, snowpack augmentation, and an expanded Outdoor Commonwealth for hunting, fishing, and hiking)—all with zero federal deficit grants.",
+    "changelog": [
+      "v1.6 (Dec 2026): Added Multi-Layered Nested Execution Checklist (5 Tracks, 13 Parent Milestones, 34 Granular Sub-Tasks tagged by Federal/State/Compact/Private tier) with live progress roll-up & markdown export.",
+      "v1.5 (Dec 2026): Consolidated all 5 closed-loop pillars, quantified Pacific Desalination Shield (500k–1M AF/yr), tightened Subterranean Development to legacy hardrock corridors + high-value security/compute, and unified Failure-Mode Defenses & J-Curve sequencing.",
+      "v1.3–v1.4: Added Pillar 5 (Active Ecological Engineering & Outdoor Commonwealth), Continental Defense-in-Depth, Freedom/Charter Cities (bound by Impersonal Constitutional Floor), and Subterranean Development.",
+      "v1.1–v1.2: Anchored in Aug 2026 Lake Powell/Mead lows, Fervo Cape Station EGS (Sept 2026), BAAJA (Dec 2026), and Pacific Desalination Shield."
+    ],
+    "ledger": [
+      "Chief Architect — Pacific Desalination Shield, Paradisal Terraforming, Charter Cities, Subterranean Hardening & Master Execution Checklist",
+      "2026 Western Baseline (Track A) — Bureau of Reclamation 2027–28 Guidelines, Fervo Cape Station, BAAJA FERC Backstop"
+    ],
+    "checklist": [
+      {
+        "id": "rec-t1",
+        "track": "Track 1 · Firm Baseload Power & Post-BAAJA Grid (Pillar 1)",
+        "items": [
+          {
+            "id": "rec-1-1",
+            "title": "1.1 Scale Enhanced Geothermal (EGS) Priority Zones (10+ GW Target)",
+            "subtasks": [
+              {
+                "id": "rec-1-1-a",
+                "owner": "FED",
+                "text": "Issue BLM categorical exclusions for EGS drill pads across NV, UT, ID, NM, and OR."
+              },
+              {
+                "id": "rec-1-1-b",
+                "owner": "STATE",
+                "text": "Enact 12-month PUC siting and interconnection shot clocks in UT, NV, and ID."
+              },
+              {
+                "id": "rec-1-1-c",
+                "owner": "PRIVATE",
+                "text": "Reach FID on next 500 MW+ commercial EGS phases following Cape Station First Power."
+              }
+            ]
+          },
+          {
+            "id": "rec-1-2",
+            "title": "1.2 Execute Coal-to-Nuclear SMR Conversions",
+            "subtasks": [
+              {
+                "id": "rec-1-2-a",
+                "owner": "FED",
+                "text": "Finalize NRC standardized Part 53 rapid-review pathway coordinated with Idaho National Lab (INL)."
+              },
+              {
+                "id": "rec-1-2-b",
+                "owner": "STATE",
+                "text": "Secure WY, UT, CO, AZ, and MT retiring coal-site substation, rail, and cooling-water transfers."
+              },
+              {
+                "id": "rec-1-2-c",
+                "owner": "PRIVATE",
+                "text": "Close blended DOE LPO + Layer 2 debt syndication and Layer 3 surety for FOAK SMR builds."
+              }
+            ]
+          },
+          {
+            "id": "rec-1-3",
+            "title": "1.3 Energize the Post-BAAJA Interstate Transmission Spine",
+            "subtasks": [
+              {
+                "id": "rec-1-3-a",
+                "owner": "FED",
+                "text": "Complete FERC >=230 kV interstate backstop siting rulemaking under BAAJA (Dec 2026)."
+              },
+              {
+                "id": "rec-1-3-b",
+                "owner": "STATE",
+                "text": "Pass mandatory statutory host-county revenue-sharing formulas along high-voltage corridors."
+              },
+              {
+                "id": "rec-1-3-c",
+                "owner": "PRIVATE",
+                "text": "Deploy advanced reconductoring and Grid-Enhancing Technologies (GETs) on congested Western interties (Mo. 1–24)."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "rec-t2",
+        "track": "Track 2 · Pacific Desalination Shield & Water Modernization (Pillar 2)",
+        "items": [
+          {
+            "id": "rec-2-1",
+            "title": "2.1 Broker the Pacific–Mountain West Water Exchange Compact (500k–1M AF/yr)",
+            "subtasks": [
+              {
+                "id": "rec-2-1-a",
+                "owner": "COMPACT",
+                "text": "Draft binding interstate compact retiring CA Colorado River draws 1:1 for net-new coastal desal output."
+              },
+              {
+                "id": "rec-2-1-b",
+                "owner": "STATE",
+                "text": "Enact California statutory CEQA & Coastal Commission fast-tracking for designated coastal desal sites."
+              },
+              {
+                "id": "rec-2-1-c",
+                "owner": "FED",
+                "text": "Lock post-2028 Colorado River Operating Guidelines paired with DOE LPO / Reclamation revolving credit."
+              }
+            ]
+          },
+          {
+            "id": "rec-2-2",
+            "title": "2.2 Build Nuclear-Paired Coastal Desal & Brine Symbiosis Fleet",
+            "subtasks": [
+              {
+                "id": "rec-2-2-a",
+                "owner": "STATE",
+                "text": "Pair Diablo Canyon expansion & coastal SMR siting to cut the 35–50% desal power-cost barrier."
+              },
+              {
+                "id": "rec-2-2-b",
+                "owner": "PRIVATE",
+                "text": "Permit subsurface slant-well intakes & co-located brine mineral recovery (Li, Mg, salts)."
+              },
+              {
+                "id": "rec-2-2-c",
+                "owner": "PRIVATE",
+                "text": "Commission inaugural 200k AF/yr Southern California / binational Baja modular desal tranches."
+              }
+            ]
+          },
+          {
+            "id": "rec-2-3",
+            "title": "2.3 Modernize Inland Conveyance, Water Banking & Tribal Equity",
+            "subtasks": [
+              {
+                "id": "rec-2-3-a",
+                "owner": "STATE",
+                "text": "Repeal \"use-it-or-lose-it\" forfeiture rules and stand up transparent state water-leasing banks."
+              },
+              {
+                "id": "rec-2-3-b",
+                "owner": "FED",
+                "text": "Complete remaining Winters-doctrine settlements granting the 30 Basin Tribes full interstate water-leasing rights."
+              },
+              {
+                "id": "rec-2-3-c",
+                "owner": "PRIVATE",
+                "text": "Finance pressurized ag piping, canal lining, Managed Aquifer Recharge (MAR), and closed-loop industrial cooling."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "rec-t3",
+        "track": "Track 3 · Sovereign Land Unlocks, Starter Homes & Charter Cities (Pillar 3)",
+        "items": [
+          {
+            "id": "rec-3-1",
+            "title": "3.1 Enact SNPLMA 2.0 & Stand Up the 70/15/15 Revolving Fund",
+            "subtasks": [
+              {
+                "id": "rec-3-1-a",
+                "owner": "FED",
+                "text": "Pass SNPLMA 2.0 authorizing <1% non-scenic BLM transfers (strictly excluding National Parks & wilderness)."
+              },
+              {
+                "id": "rec-3-1-b",
+                "owner": "FED",
+                "text": "Charter Reclamation 2.0 Revolving Fund (70%), Host-County Share (15%), and Ecological Endowment (15%)."
+              }
+            ]
+          },
+          {
+            "id": "rec-3-2",
+            "title": "3.2 Launch Track A — Urban-Edge Starter-Home Unlocks",
+            "subtasks": [
+              {
+                "id": "rec-3-2-a",
+                "owner": "STATE",
+                "text": "Nominate non-scenic tracts within 10 miles of Las Vegas, Salt Lake, Boise, Reno, and Phoenix."
+              },
+              {
+                "id": "rec-3-2-b",
+                "owner": "STATE",
+                "text": "Condition BLM auction eligibility on by-right starter-home zoning & 60–90 day permitting shot clocks."
+              }
+            ]
+          },
+          {
+            "id": "rec-3-3",
+            "title": "3.3 Seed Track B — Constitutional Freedom / Charter Cities",
+            "subtasks": [
+              {
+                "id": "rec-3-3-a",
+                "owner": "STATE",
+                "text": "Pass Charter City enabling acts strictly bound by the Impersonal Constitutional Floor & balanced budgets."
+              },
+              {
+                "id": "rec-3-3-b",
+                "owner": "PRIVATE",
+                "text": "Pair inaugural Charter City tracts with firm EGS/SMR power, banked water, and walkable Civic Tectonics plans."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "rec-t4",
+        "track": "Track 4 · Critical Minerals & Subterranean Hardening (Pillar 4)",
+        "items": [
+          {
+            "id": "rec-4-1",
+            "title": "4.1 Pass the 1872 Mining Law Grand Bargain",
+            "subtasks": [
+              {
+                "id": "rec-4-1-a",
+                "owner": "FED",
+                "text": "Pair BAAJA 2-yr EIS / 150-day litigation clocks with a predictable 50/50 net-proceeds royalty."
+              },
+              {
+                "id": "rec-4-1-b",
+                "owner": "FED",
+                "text": "Issue DoD DPA Title III fixed-price off-takes for domestic copper, lithium, rare earths, and uranium."
+              }
+            ]
+          },
+          {
+            "id": "rec-4-2",
+            "title": "4.2 Stand Up Tenant-Exit Refining & Conversion Megasites",
+            "subtasks": [
+              {
+                "id": "rec-4-2-a",
+                "owner": "STATE",
+                "text": "Allocate 5–15% Western State SWF slices (WY, NM, UT) to pre-permitted, plumbed multi-tenant refining parks."
+              },
+              {
+                "id": "rec-4-2-b",
+                "owner": "PRIVATE",
+                "text": "Onboard domestic and allied (Korea Zinc, Japan, Australia) smelting and separation operators."
+              }
+            ]
+          },
+          {
+            "id": "rec-4-3",
+            "title": "4.3 Develop Hardened Subterranean Campuses (Defense-in-Depth + Surface Beauty)",
+            "subtasks": [
+              {
+                "id": "rec-4-3-a",
+                "owner": "FED",
+                "text": "Publish Western Bedrock & Legacy Hardrock Corridor Atlas clearing sites for hardened defense/AI compute."
+              },
+              {
+                "id": "rec-4-3-b",
+                "owner": "PRIVATE",
+                "text": "Standardize Layer 3 geotechnical surety and commission inaugural underground compute & defense plants."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "rec-t5",
+        "track": "Track 5 · Active Ecological Engineering & Outdoor Commonwealth (Pillar 5)",
+        "items": [
+          {
+            "id": "rec-5-1",
+            "title": "5.1 Scale Riparian Greening & Active Forest Engineering",
+            "subtasks": [
+              {
+                "id": "rec-5-1-a",
+                "owner": "FED",
+                "text": "Issue USFS/BLM categorical exclusions for Beaver Dam Analogs (BDAs), mechanical thinning & prescribed burns."
+              },
+              {
+                "id": "rec-5-1-b",
+                "owner": "STATE",
+                "text": "Expand Good Neighbor Authority mass-timber/biochar forestry contracts and invasive saltcedar clearing."
+              }
+            ]
+          },
+          {
+            "id": "rec-5-2",
+            "title": "5.2 Augment Snowpack, Restore Terminal Lakes & Expand Outdoor Access",
+            "subtasks": [
+              {
+                "id": "rec-5-2-a",
+                "owner": "COMPACT",
+                "text": "Scale instrumented winter orographic cloud seeding and alpine snow-fences across Rockies/Wasatch headwaters."
+              },
+              {
+                "id": "rec-5-2-b",
+                "owner": "STATE",
+                "text": "Dedicate freed flows & mineral royalties to Great Salt Lake elevation recovery & legacy mine remediation."
+              },
+              {
+                "id": "rec-5-2-c",
+                "owner": "STATE",
+                "text": "Pair Pittman-Robertson funds with the 15% SNPLMA 2.0 endowment for trout fisheries, big-game corridors & Civic Tectonics trailheads."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "promptStarters": [
+      {
+        "title": "1. Pacific–Mountain West Water Exchange Compact Draft",
+        "prompt": "Using Blueprint I: Reclamation 2.0 (v1.5), draft the core terms of an interstate Water Exchange Compact linking interior-state/Reclamation 2.0 co-financing of 500k AF/yr nuclear-paired Southern California desalination to California CEQA/Coastal fast-tracking and binding Colorado River diversion retirements."
+      },
+      {
+        "title": "2. SNPLMA 2.0 & Charter City Statutory Guardrails",
+        "prompt": "Draft a legislative summary for SNPLMA 2.0 Track B (Freedom/Charter Cities on <1% non-scenic BLM tracts) enforcing Federal Capitalism’s Impersonal Constitutional Floor, Civic Tectonics standards, and the 70/15/15 Revolving Fund / Host-County / Ecological Endowment split."
+      },
+      {
+        "title": "3. FOAK Mineral / Subterranean Capital Stack",
+        "prompt": "Design a $750M 3-layer capital stack for a hardened subterranean defense-compute or critical-mineral conversion facility in Utah or Nevada, combining DOE LPO credit, DoD COTS off-takes, a 10% Western State SWF slice, and Layer 3 surety—obeying the Tenant-Exit Test and Fiscal Realism Rule."
+      }
+    ],
+    "trackA": [
+      "Pacific Desalination Shield Math: Levelized $/AF for 500k–1M AF/yr nuclear-paired SoCal/Baja desal with subsurface intakes & brine mineral recovery.",
+      "Western Bedrock Atlas: Geotechnical $/sq ft comparison of legacy hardrock corridors vs. new excavation for hardened subterranean sites.",
+      "Watershed Greening Ledger: Cost-per-AF & wildlife yields of BDAs, mechanical forest thinning, and winter orographic cloud seeding."
+    ],
+    "trackB": [
+      "Model Pacific–Mountain West Water Exchange Compact tying desal co-financing to CEQA/Coastal fast-tracking.",
+      "SNPLMA 2.0, Charter City & Active Forestry Model Bill with 70/15/15 self-financing split.",
+      "FOAK Mineral & Subterranean Project-Finance Term Sheet (DOE LPO + DoD Title III + State SWF + Layer 3 Surety)."
+    ],
+    "agentPack": "# OPEN STATECRAFT BLUEPRINT PACK — BLUEPRINT I: RECLAMATION 2.0 (v1.5)\nSource: openstatecraft.us | Theater: Macro-Region #6 (Mountain West) + CA Pacific Coast | Updated: Dec 2026\n\n## 20-WORD THESIS\nReclamation 2.0 transforms the Mountain West’s water, power, land, bedrock, and ecosystems into a hardened, self-financing citadel of living abundance.\n\n## 2026 INFLECTION TRIGGERS\n1. Hydrological Deadline: 12.3 maf avg Lees Ferry flow vs 15 maf Compact; Aug 2026 Lake Powell/Mead record lows; stopgap 2027-2028 guidelines.\n2. Sovereign Balance Sheet: 640M federal acres (45.9% of Western states) booked at $0 (SFFAS 59).\n3. Energy & BAAJA: Fervo Energy Cape Station EGS First Power (Sept 24, 2026) + BAAJA Permitting Reform (Dec 3, 2026).\n4. Defense-in-Depth & Minerals: Hardened inland citadel behind Sierras/Rockies vs 29-yr mine permitting & 93% rare-earth refining export.\n\n## FIVE CLOSED-LOOP PHYSICAL PILLARS (ZERO FEDERAL DEFICIT GRANTS)\n1. Firm Baseload First: Pre-permitted EGS zones (10+ GW), Coal-to-Nuclear SMRs, BAAJA FERC >=230kV transmission + host-county revenue sharing.\n2. Pacific Desalination Shield & Water Modernization: 500k-1M AF/yr nuclear-paired SoCal/Baja desal (subsurface intakes + brine mineral recovery) legally retiring equivalent CA Colorado River draws upstream; pressurized ag canals, water banking, Tribal Winters equity.\n3. SNPLMA 2.0 Land Unlocks & Charter Cities (<1% non-scenic BLM; zero National Parks/wilderness): Track A urban-edge starter homes; Track B constitutional Freedom/Charter Cities (Impersonal Constitutional Floor + Civic Tectonics); 70% Revolving Fund / 15% Host Counties / 15% Ecological Endowment.\n4. Critical Minerals & Subterranean Hardening: 1872 Mining Law grand bargain + Tenant-Exit refining megasites + hardening strategic AI/defense compute & plants inside Western granite/basalt & legacy hardrock corridors (security + cooling + unspoiled surface vistas).\n5. Active Ecological Engineering & Outdoor Commonwealth: BDAs & riparian greening, mechanical forest thinning/mass timber, winter cloud seeding, terminal lake restoration (Great Salt Lake), and expanded hunting/fishing/hiking access."
+  },
+  {
+    "id": "arctic-shield",
+    "shelf": "blueprints",
+    "flagship": false,
+    "volLabel": "BLUEPRINT II · POLAR & MARITIME",
+    "version": "v1.0 · Seeded",
+    "title": "Arctic Shield",
+    "subtitle": "Polar Deterrence, ICE Pact Allied Co-Production & Alaska Deepwater Logistics",
+    "runsOn": "Runs On: Vol. I (v1.5) · Macro-Region #8",
+    "spineColor": "linear-gradient(160deg, #1E3A52 0%, #102233 100%)",
+    "tagline": "Securing the Bering Strait and Arctic sea lanes through allied shipyard co-production, fixed-price COTS procurement, and Nome/Alaska port modernization.",
+    "twentyWords": "Arctic Shield secures American polar sovereignty via ICE Pact allied hull co-production, competitive U.S. shipyard modernization, and hardened Alaska deepwater logistics.",
+    "twoHundredWords": "With commercial U.S. shipbuilding below 0.1% of global tonnage and heavy polar icebreakers years behind schedule, rigid Buy-American autarky has delivered neither hulls nor deterrence. Arctic Shield applies Federal Capitalism’s Allied Co-Production Over Autarky rule: deploying narrow, 10-year sunsetted statutory waivers with trusted Nordic and Canadian yards (ICE Pact) conditioned on mandatory technology transfer, multi-year fixed-price Coast Guard/DoD off-takes, and co-invested modernization of two competitive U.S. yards—paired with Alaska Permanent Fund co-investment in deepwater Arctic ports (Nome) and cold-weather mineral logistics.",
+    "checklist": [
+      {
+        "id": "arc-t1",
+        "track": "Track 1 · ICE Pact Allied Hull Co-Production (Seeded)",
+        "items": [
+          {
+            "id": "arc-1-1",
+            "title": "1.1 Enact 10-Year Sunsetted Polar Hull Waiver & Tech Transfer",
+            "subtasks": [
+              {
+                "id": "arc-1-1-a",
+                "owner": "FED",
+                "text": "Pass narrow statutory waiver for initial heavy polar icebreaker hulls with Finnish/Canadian ICE Pact yards."
+              },
+              {
+                "id": "arc-1-1-b",
+                "owner": "FED",
+                "text": "Shift Coast Guard/DoD polar procurement from cost-plus to fixed-price COTS off-take milestones."
+              },
+              {
+                "id": "arc-1-1-c",
+                "owner": "PRIVATE",
+                "text": "Co-invest in robotic welding & drydock modernization across two competitive U.S. shipyards."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "arc-t2",
+        "track": "Track 2 · Alaska Deepwater Logistics & Cold-Weather Minerals (Seeded)",
+        "items": [
+          {
+            "id": "arc-2-1",
+            "title": "2.1 Complete Port of Nome Deepwater Hub & Arctic Corridors",
+            "subtasks": [
+              {
+                "id": "arc-2-1-a",
+                "owner": "STATE",
+                "text": "Deploy Alaska Permanent Fund / AIDEA co-investment into general-use deepwater berths & fuel storage."
+              },
+              {
+                "id": "arc-2-1-b",
+                "owner": "FED",
+                "text": "Apply BAAJA 2-yr EIS & 150-day litigation clocks to strategic Arctic mineral access roads."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "trackA": [
+      "Unit-cost and schedule benchmarks comparing Finnish/Canadian polar yards against U.S. PSC procurement."
+    ],
+    "trackB": [
+      "Draft statutory language for a 10-year sunsetted ICE Pact hull waiver paired with domestic yard capex milestones."
+    ]
+  },
+  {
+    "id": "genius-2",
+    "shelf": "blueprints",
+    "flagship": false,
+    "volLabel": "BLUEPRINT III · MONETARY RAILS",
+    "version": "v1.0 · Seeded",
+    "title": "GENIUS 2.0",
+    "subtitle": "Sovereign Digital Settlement Rails & Productive Liquidity for 30-Year Capex",
+    "runsOn": "Runs On: Vol. I (v1.5) · Vol. II (v1.3)",
+    "spineColor": "linear-gradient(160deg, #4A3D1C 0%, #2B230E 100%)",
+    "tagline": "Upgrading dollar settlement plumbing with Treasury-backed open rails that lower project-finance friction while preserving citizen exit rights.",
+    "twentyWords": "GENIUS 2.0 pairs Treasury-backed digital dollar rails with transparent project-finance tokenization—channeling global liquidity into U.S. capex without surveillance-state capture.",
+    "twoHundredWords": "With foreign Treasury demand rotating from central banks toward leveraged offshore funds, the United States needs deeper, cleaner demand for sovereign collateral and lower friction in financing 30-year illiquid physical builds. GENIUS 2.0 extends regulated, 1:1 Treasury-backed digital settlement rails and Wyoming/state commercial charters into standardized Layer 2 project-finance markets—expanding productive liquidity for domestic energy and infrastructure while enforcing Vol. II’s Tool vs. Apparatus Test (open protocols, self-custody exit rights, and strict prohibitions on programmable surveillance CBDCs).",
+    "checklist": [
+      {
+        "id": "gen-t1",
+        "track": "Track 1 · Open Dollar Settlement Rails & Exit Rights (Seeded)",
+        "items": [
+          {
+            "id": "gen-1-1",
+            "title": "1.1 Lock 1:1 Treasury-Backed Rails + Anti-Surveillance Floor",
+            "subtasks": [
+              {
+                "id": "gen-1-1-a",
+                "owner": "FED",
+                "text": "Enforce transparent 1:1 T-bill reserve audits and statutory prohibition on retail surveillance CBDCs."
+              },
+              {
+                "id": "gen-1-1-b",
+                "owner": "STATE",
+                "text": "Harmonize Wyoming/Texas digital-asset & commercial-court charters for open self-custody exit rights."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "gen-t2",
+        "track": "Track 2 · Productive Liquidity for 30-Year Physical Capex (Seeded)",
+        "items": [
+          {
+            "id": "gen-2-1",
+            "title": "2.1 Standardize Tokenized Infrastructure & Municipal Revenue Bonds",
+            "subtasks": [
+              {
+                "id": "gen-2-1-a",
+                "owner": "STATE",
+                "text": "Pilot instant-settlement municipal & State Infrastructure Bank revenue bonds on open rails."
+              },
+              {
+                "id": "gen-2-1-b",
+                "owner": "PRIVATE",
+                "text": "Integrate Layer 2 project-finance syndicates & Layer 3 rating/surety feeds for secondary-market liquidity."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "trackA": [
+      "Empirical tracking of regulated stablecoin T-bill demand vs. offshore Eurodollar rollover fragility."
+    ],
+    "trackB": [
+      "Model interstate commercial-code rules for tokenized municipal and infrastructure revenue bonds."
+    ]
+  }
+];
+      var PRESENTATIONS = {
+  "federal-capitalism": [
+    {
+      "theme": "navy",
+      "eyebrow": "OPEN STATECRAFT · VOLUME I",
+      "title": "Federal Capitalism",
+      "body": "<p class=\"text-base sm:text-lg text-[#B4BDCB] max-w-2xl leading-relaxed\">Aligning competitive private enterprise, state stewardship, and disciplined federal platforms for durable sovereign capacity and broad-based domestic prosperity.</p><div class=\"w-16 h-1 bg-[#C8963E] mt-6 rounded\"></div>"
+    },
+    {
+      "theme": "paper",
+      "eyebrow": "01 · THE CORE PREMISE",
+      "title": "A strong federal foundation that enables states and private initiative to produce public benefits.",
+      "body": "<p class=\"text-sm sm:text-base text-[#4B515D] max-w-2xl leading-relaxed\">Every age of American political economy fused a competitive private market engine with a disciplined, polycentric constitutional republic.</p>"
+    },
+    {
+      "theme": "paper",
+      "eyebrow": "02 · THE HISTORICAL RECORD",
+      "title": "Different Ages of Federal Capitalism",
+      "body": "<div class=\"grid grid-cols-1 md:grid-cols-3 gap-3 mt-2\"><div class=\"bg-white rounded-xl p-4 border border-[#DED9CD]\"><div class=\"font-mono-tech text-[10px] font-bold text-[#9A7432] mb-1\">1790s · FOUNDING SYSTEM</div><div class=\"font-bold text-sm text-[#181A1D] mb-2\">Institutional Architecture</div><ul class=\"text-xs text-[#3C4048] space-y-1.5 list-disc pl-4\"><li><strong>Foundation:</strong> Public credit, stable currency, patent law.</li><li><strong>Enterprise:</strong> Early manufacturing, shipping, banking.</li><li><strong>Synthesis:</strong> Unified an agrarian union into one common market.</li></ul></div><div class=\"bg-white rounded-xl p-4 border border-[#DED9CD]\"><div class=\"font-mono-tech text-[10px] font-bold text-[#9A7432] mb-1\">1860s–1930s · CONTINENTAL</div><div class=\"font-bold text-sm text-[#181A1D] mb-2\">Physical &amp; Land Integration</div><ul class=\"text-xs text-[#3C4048] space-y-1.5 list-disc pl-4\"><li><strong>Foundation:</strong> Rail land-grants, Morrill colleges, Reclamation dams.</li><li><strong>Enterprise:</strong> Steel, mechanized farming, regional cities.</li><li><strong>Synthesis:</strong> Turned continental geography into industrial scale.</li></ul></div><div class=\"bg-white rounded-xl p-4 border border-[#DED9CD]\"><div class=\"font-mono-tech text-[10px] font-bold text-[#9A7432] mb-1\">1940s–1970s · FRONTIER</div><div class=\"font-bold text-sm text-[#181A1D] mb-2\">Science &amp; Network Platforms</div><ul class=\"text-xs text-[#3C4048] space-y-1.5 list-disc pl-4\"><li><strong>Foundation:</strong> DARPA R&amp;D, Interstate Highways, defense off-takes.</li><li><strong>Enterprise:</strong> Semiconductors, aerospace, computing.</li><li><strong>Synthesis:</strong> Public seed risk sparked global commercial dominance.</li></ul></div></div>"
+    },
+    {
+      "theme": "paper",
+      "eyebrow": "03 · HALF ONE · THE MARKET ENGINE",
+      "title": "What Competitive Capitalism Brings to the Table",
+      "body": "<ul class=\"text-sm sm:text-base text-[#181A1D] space-y-2.5 list-disc pl-5 mt-2\"><li><strong>Recursive Compounding Loop:</strong> Capital generates surplus reinvested into better productive tools—physical compounding interest.</li><li><strong>Price Discovery:</strong> Millions of decentralized actors coordinate supply and demand in real time.</li><li><strong>Fierce Co-opetition:</strong> Rivalry inside clear legal rules drives relentless efficiency and innovation.</li><li><strong>Rapid P&amp;L Pruning:</strong> Profit and loss discipline eliminates failed experiments automatically.</li><li><strong>Productive Liquidity:</strong> Deep capital markets scale winning ideas across the continent.</li></ul>"
+    },
+    {
+      "theme": "paper",
+      "eyebrow": "04 · HALF TWO · THE CONSTITUTIONAL CONTAINER",
+      "title": "What Federalism Supplies to Make Capitalism Compound",
+      "body": "<div class=\"grid grid-cols-1 md:grid-cols-2 gap-4 mt-2\"><div class=\"bg-white rounded-xl p-4 border border-[#DED9CD]\"><div class=\"font-mono-tech text-[10px] font-bold text-[#1B2A4A] mb-1\">THE FEDERAL PLATFORM</div><div class=\"font-bold text-base text-[#181A1D] mb-2\">Scale, Currency &amp; Shield</div><ul class=\"text-xs text-[#3C4048] space-y-1.5 list-disc pl-4\"><li><strong>Continental Common Market:</strong> Tariff-free trade across 50 states.</li><li><strong>Sound Money &amp; IP:</strong> Uniform currency, bankruptcy, and patent law.</li><li><strong>External Defense &amp; Sea Lanes:</strong> Global security protecting trade.</li><li><strong>Frontier Seed Infrastructure:</strong> Trunk corridors and basic R&amp;D.</li></ul></div><div class=\"bg-white rounded-xl p-4 border border-[#DED9CD]\"><div class=\"font-mono-tech text-[10px] font-bold text-[#9A7432] mb-1\">THE 50 STATES &amp; DISTRICTS</div><div class=\"font-bold text-base text-[#181A1D] mb-2\">Discipline, Charters &amp; Legibility</div><ul class=\"text-xs text-[#3C4048] space-y-1.5 list-disc pl-4\"><li><strong>Corporate &amp; Commercial Law:</strong> Predictable courts and contracts.</li><li><strong>Hard Budgets &amp; Exit Rights:</strong> States compete for builders and families.</li><li><strong>Local Infrastructure &amp; Trades:</strong> Ports, utilities, and technical schools.</li><li><strong>Policy Laboratories:</strong> Parallel testing without national failure.</li></ul></div></div>"
+    },
+    {
+      "theme": "paper",
+      "eyebrow": "05 · THE SYNTHESIS",
+      "title": "Markets generate the wealth and discovery. Federalism provides the container, discipline, and continental scale.",
+      "body": "<p class=\"text-sm sm:text-base text-[#4B515D] max-w-2xl leading-relaxed\">Neither works alone—together they form the proven American operating system for durable sovereign capacity.</p>"
+    },
+    {
+      "theme": "navy",
+      "eyebrow": "OPEN STATECRAFT · VOLUME I",
+      "title": "Fierce Private Enterprise. Disciplined Public Containers.",
+      "body": "<p class=\"text-sm sm:text-base text-[#B4BDCB]\">Use the tabs above to explore the full v1.5 dossier, 2026 macro telemetry, and 60-second audit scorecard.</p><div class=\"w-16 h-1 bg-[#C8963E] mt-6 rounded\"></div>"
+    }
+  ],
+  "reclamation-2": [
+    {
+      "theme": "forest",
+      "eyebrow": "OPEN STATECRAFT · BLUEPRINT I",
+      "title": "Reclamation 2.0",
+      "body": "<p class=\"text-base sm:text-lg text-[#C2C9C1] max-w-2xl leading-relaxed\">Developing the Full Potential of the American Mountain West</p><div class=\"w-16 h-1 bg-[#C4622D] mt-6 rounded\"></div>"
+    },
+    {
+      "theme": "paper",
+      "eyebrow": "01 · THE CORE PREMISE",
+      "title": "The modern American West was not an accident of nature—it was engineered.",
+      "body": "<p class=\"text-sm sm:text-base text-[#474B46] max-w-2xl leading-relaxed\">A century ago, Reclamation 1.0 turned an arid frontier into a continental powerhouse. Today, finishing that work requires Reclamation 2.0.</p>"
+    },
+    {
+      "theme": "paper",
+      "eyebrow": "02 · HISTORICAL FOUNDATION · 1862–1900",
+      "title": "How America First Opened the Interior Frontier",
+      "body": "<div class=\"grid grid-cols-1 md:grid-cols-3 gap-3 mt-2\"><div class=\"bg-white rounded-xl p-4 border border-[#DED9CD]\"><div class=\"font-mono-tech text-[10px] font-bold text-[#C4622D] mb-1\">1862–1869 · LAND &amp; RAIL</div><div class=\"font-bold text-sm text-[#181A1D] mb-2\">Settlement &amp; Corridors</div><ul class=\"text-xs text-[#3C4048] space-y-1.5 list-disc pl-4\"><li><strong>Homestead Act (1862):</strong> 160-acre grants for pioneer families.</li><li><strong>Morrill Act (1862):</strong> Land-grant colleges for ag &amp; engineering.</li><li><strong>Transcontinental Rail:</strong> Completed in 1869.</li></ul></div><div class=\"bg-white rounded-xl p-4 border border-[#DED9CD]\"><div class=\"font-mono-tech text-[10px] font-bold text-[#C4622D] mb-1\">1872 · MINING LAW</div><div class=\"font-bold text-sm text-[#181A1D] mb-2\">Hardrock Mineral Wealth</div><ul class=\"text-xs text-[#3C4048] space-y-1.5 list-disc pl-4\"><li><strong>General Mining Law:</strong> Codified prospecting on public lands.</li><li><strong>Industrial Base:</strong> Copper, silver, and gold built towns.</li><li><strong>Enduring Rule:</strong> Still governs federal hardrock claims.</li></ul></div><div class=\"bg-white rounded-xl p-4 border border-[#DED9CD]\"><div class=\"font-mono-tech text-[10px] font-bold text-[#C4622D] mb-1\">1878–1900 · ARID WALL</div><div class=\"font-bold text-sm text-[#181A1D] mb-2\">Limits of Small Capital</div><ul class=\"text-xs text-[#3C4048] space-y-1.5 list-disc pl-4\"><li><strong>100th Meridian:</strong> Rainfall drops below 20 in/yr.</li><li><strong>Powell Report (1878):</strong> Mapped arid watersheds.</li><li><strong>Private Limits:</strong> Floods and droughts wiped out small ditches.</li></ul></div></div>"
+    },
+    {
+      "theme": "paper",
+      "eyebrow": "03 · RECLAMATION 1.0 · 1902–1970s",
+      "title": "How the 1902 Newlands Act Made the Modern West Possible",
+      "body": "<ul class=\"text-sm text-[#3C4048] space-y-2 list-disc pl-5 mt-2\"><li><strong>Self-Financing Engine (1902):</strong> Western public land sales capitalized a revolving Reclamation Fund—zero general deficit grants.</li><li><strong>Interstate Governance (1922):</strong> The Colorado River Compact divided basin water across 7 states for multi-decade debt certainty.</li><li><strong>Monumental Works:</strong> Hoover Dam (1936), Grand Coulee (1942), and Glen Canyon (1966) tamed floods and delivered 24/7 hydropower.</li><li><strong>Continental Payoff:</strong> Today, Reclamation serves 31M+ people and irrigates 10M+ acres across 17 Western states.</li></ul>"
+    },
+    {
+      "theme": "paper",
+      "eyebrow": "04 · THE LATE-20TH-CENTURY FREEZE",
+      "title": "From Active Building to Passive Lockup",
+      "body": "<div class=\"grid grid-cols-1 md:grid-cols-2 gap-4 mt-2\"><div class=\"bg-white rounded-xl p-4 border border-[#DED9CD]\"><div class=\"font-mono-tech text-[10px] font-bold text-[#1E3D2F] mb-1\">1902–1970 · BUILDER ERA</div><ul class=\"text-xs text-[#3C4048] space-y-1.5 list-disc pl-4 mt-2\"><li>Clear compacts unlocked multi-decade capital.</li><li>Cheap hydropower anchored aerospace &amp; WWII industry.</li><li>Active timber harvests &amp; grazing cut wildfire fuel loads.</li><li>Hoover Dam completed in just 5 years (1931–1936).</li></ul></div><div class=\"bg-[#ECE8DD] rounded-xl p-4 border border-[#D9D3C5]\"><div class=\"font-mono-tech text-[10px] font-bold text-[#5A5E58] mb-1\">1976–PRESENT · THE FREEZE</div><ul class=\"text-xs text-[#474B46] space-y-1.5 list-disc pl-4 mt-2\"><li>FLPMA (1976) shifted federal lands to permanent retention.</li><li>NEPA litigation stretched builds from years to decades.</li><li>Overgrown federal woods fueled catastrophic mega-fires.</li><li>Booming Western cities outgrew 1922 river allocations.</li></ul></div></div>"
+    },
+    {
+      "theme": "paper",
+      "eyebrow": "05 · SYSTEMIC PROBLEMS TODAY",
+      "title": "Four Structural Failures Holding the West Back",
+      "body": "<div class=\"grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2 text-xs\"><div class=\"bg-white rounded-xl p-3.5 border border-[#DED9CD]\"><div class=\"font-mono-tech text-[10px] text-[#C4622D] font-bold\">01 · WATER</div><div class=\"font-bold text-sm text-[#181A1D] my-0.5\">Over-Allocated Basins</div><p class=\"text-[#3C4048]\">Colorado River flow dropped to 12.3 maf vs. 15 maf compact—forcing zero-sum cuts ahead of 2028.</p></div><div class=\"bg-white rounded-xl p-3.5 border border-[#DED9CD]\"><div class=\"font-mono-tech text-[10px] text-[#C4622D] font-bold\">02 · LAND &amp; ECOLOGY</div><div class=\"font-bold text-sm text-[#181A1D] my-0.5\">Passive Mismanagement</div><p class=\"text-[#3C4048]\">Hands-off federal policy fuels mega-fires, overgrown forests, and urban housing shortages.</p></div><div class=\"bg-white rounded-xl p-3.5 border border-[#DED9CD]\"><div class=\"font-mono-tech text-[10px] text-[#1E3D2F] font-bold\">03 · GOVERNANCE</div><div class=\"font-bold text-sm text-[#181A1D] my-0.5\">Distrust of Federal Control</div><p class=\"text-[#3C4048]\">Absentee Washington decisions leave rural counties starved of tax base and local agency.</p></div><div class=\"bg-white rounded-xl p-3.5 border border-[#DED9CD]\"><div class=\"font-mono-tech text-[10px] text-[#1E3D2F] font-bold\">04 · VELOCITY</div><div class=\"font-bold text-sm text-[#181A1D] my-0.5\">Permitting &amp; Grid Gridlock</div><p class=\"text-[#3C4048]\">Decade-long litigation and transmission queues freeze new power and rural investment.</p></div></div>"
+    },
+    {
+      "theme": "paper",
+      "eyebrow": "06 · STRATEGIC ENDOWMENTS",
+      "title": "Why the Mountain West Is an Unmatched National Asset",
+      "body": "<div class=\"grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2 text-xs\"><div class=\"bg-white rounded-xl p-3.5 border border-[#DED9CD]\"><div class=\"font-bold text-sm text-[#C4622D] mb-1\">Critical Mineral Heartland</div><p class=\"text-[#3C4048]\">Richest U.S. copper, lithium, rare earths, and uranium—bottlenecked by 29-yr permitting &amp; 93% refining export.</p></div><div class=\"bg-white rounded-xl p-3.5 border border-[#DED9CD]\"><div class=\"font-bold text-sm text-[#1E3D2F] mb-1\">Geothermal &amp; Firm Energy</div><p class=\"text-[#3C4048]\">Shallow hot rock enabling 10+ GW of 24/7 Enhanced Geothermal plus retiring coal-to-nuclear SMR sites.</p></div><div class=\"bg-white rounded-xl p-3.5 border border-[#DED9CD]\"><div class=\"font-bold text-sm text-[#C4622D] mb-1\">Continental Defense-in-Depth</div><p class=\"text-[#3C4048]\">Shielded inland behind the Sierra, Cascade, and Rocky barriers—ideal for resilient defense complexes.</p></div><div class=\"bg-white rounded-xl p-3.5 border border-[#DED9CD]\"><div class=\"font-bold text-sm text-[#1E3D2F] mb-1\">Natural Beauty &amp; Open Space</div><p class=\"text-[#3C4048]\">Alpine peaks, canyons, wildlife corridors, and vast terrain for outdoor life and new communities.</p></div></div>"
+    },
+    {
+      "theme": "paper",
+      "eyebrow": "07 · UNIQUE FEDERAL RESPONSIBILITY",
+      "title": "45.9% of Western state land is directly managed by the federal government.",
+      "body": "<div class=\"mt-3 p-4 rounded-xl bg-white border border-[#DED9CD]\"><p class=\"text-sm text-[#3C4048] leading-relaxed\">More than any other region, Washington holds direct statutory room to unlock land, permitting, water exchanges, and infrastructure without deficit spending.</p></div>"
+    },
+    {
+      "theme": "paper",
+      "eyebrow": "08 · GOALS · CIVIC &amp; ECOLOGICAL FLOURISHING",
+      "title": "Greener Landscapes, Expanded Recreation &amp; Charter Cities",
+      "body": "<ul class=\"text-sm sm:text-base text-[#3C4048] space-y-2.5 list-disc pl-5 mt-2\"><li><strong>Ecology &amp; Beautification:</strong> Active forest thinning, watershed greening (BDAs), and terminal lake recovery.</li><li><strong>Recreation &amp; Agriculture:</strong> Expanded hunting, fishing, trails, and modernized farm irrigation.</li><li><strong>Growth &amp; Charter Cities:</strong> Starter-home land unlocks and walkable constitutional Charter Cities.</li></ul>"
+    },
+    {
+      "theme": "paper",
+      "eyebrow": "09 · GOALS · TECHNO-INDUSTRIAL SCALE",
+      "title": "Rebuilding Economic Security &amp; Industrial Capacity",
+      "body": "<ul class=\"text-sm text-[#3C4048] space-y-2 list-disc pl-5 mt-2\"><li><strong>End-to-End Mineral Refining:</strong> Turn Western metals into finished magnets and alloys inside multi-tenant U.S. parks.</li><li><strong>24/7 Clean Baseload Hubs:</strong> Scale EGS geothermal and coal-to-nuclear SMRs powering industry and compute.</li><li><strong>Allied Co-Production Megasites:</strong> Pre-permitted, plumbed sites open to domestic and trusted allied operators.</li><li><strong>Supply-Chain Sovereignty:</strong> Break adversarial refining chokepoints and rebuild American industrial depth.</li></ul>"
+    },
+    {
+      "theme": "paper",
+      "eyebrow": "10 · GOALS · SUBTERRANEAN HARDENING",
+      "title": "Hardened Bedrock Below, Unspoiled Surface Above",
+      "body": "<div class=\"grid grid-cols-1 md:grid-cols-2 gap-4 mt-2 text-xs\"><div class=\"bg-white rounded-xl p-4 border border-[#DED9CD]\"><div class=\"font-bold text-sm text-[#1E3D2F] mb-2\">Underground Strategic Assets</div><ul class=\"text-[#3C4048] space-y-1.5 list-disc pl-4\"><li>Dry Western granite, basalt, and legacy hardrock corridors.</li><li>AI/defense compute, substations, and strategic reserves.</li><li>Natural bedrock thermal stability cuts cooling overhead.</li></ul></div><div class=\"bg-white rounded-xl p-4 border border-[#DED9CD]\"><div class=\"font-bold text-sm text-[#C4622D] mb-2\">Security &amp; Surface Beauty</div><ul class=\"text-[#3C4048] space-y-1.5 list-disc pl-4\"><li>Natural shielding against kinetic, drone, and EMP threats.</li><li>Compounds Sierra and Rocky defense-in-depth.</li><li>Keeps heavy industrial footprints out of surface vistas.</li></ul></div></div>"
+    },
+    {
+      "theme": "forest",
+      "eyebrow": "OPEN STATECRAFT · BLUEPRINT I",
+      "title": "Finish What Reclamation 1.0 Began.",
+      "body": "<p class=\"text-sm sm:text-base text-[#C2C9C1]\">Use the tabs above to inspect the 5 Pillars, 3-Layer Stack, Defenses, and Nested Execution Checklist.</p><div class=\"w-16 h-1 bg-[#C4622D] mt-6 rounded\"></div>"
+    }
+  ]
+};
+      function getScorecardItems(volId) {
+        if (volId === 'federal-capitalism') {
+          return [
+            { label: 'Clears 3-Gate Necessity Test (or Tail-Risk Carve-Out)', weight: 2 },
+            { label: 'Uses Revolving Credit / Off-Takes / Permitting (Not Deficit Grants)', weight: 2 },
+            { label: 'Preserves Hard State Budgets & Host-County Revenue Sharing', weight: 2 },
+            { label: 'Applies Shearing Layers (100-yr Foundation / 5-yr Modular Tech)', weight: 1 },
+            { label: 'RED FLAG: Creates Permanent Deficit Subsidy or Parochial Veto', weight: -5 }
+          ];
+        }
+        if (volId === 'paleo-futurism') {
+          return [
+            { label: 'Delivers Productive Density (Energy, Launch, Compute, Settlement)', weight: 2 },
+            { label: 'Channels Open Coopetition (Clear Rules, Anti-Monopoly)', weight: 2 },
+            { label: 'Passes Agency & Sovereignty/Exit Gates (Tool, Not Apparatus)', weight: 2 },
+            { label: 'Strengthens Embodied Viability & 4-Pillar Paleo Anchor', weight: 1 },
+            { label: 'RED FLAG: Drives Alienating Density / Recursive Attention Loop', weight: -5 }
+          ];
+        }
+        if (volId === 'reclamation-2') {
+          return [
+            { label: 'Self-Financing / Revolving Credit (Zero Federal Deficit Grants)', weight: 2 },
+            { label: 'Decouples Water or Scales Firm 24/7 Power (Desal / EGS / SMR)', weight: 2 },
+            { label: 'Obeys Tenant-Exit Test & Impersonal Constitutional Floor', weight: 2 },
+            { label: 'Protects Surface Beauty (Subterranean) or Greens Watersheds (BDAs)', weight: 1 },
+            { label: 'RED FLAG: Transfers National Parks/Wilderness or Unfunded Subsidy', weight: -5 }
+          ];
+        }
+        return null;
+      }
+
+      var activeVolume = null;
+      var activeDeckState = { volId: null, idx: 0 };
+      var checklistProgress = {};
+      try {
+        var savedCL = localStorage.getItem('osc_checklists_v3');
+        if (savedCL) checklistProgress = JSON.parse(savedCL) || {};
+      } catch (e) { checklistProgress = {}; }
+      function saveChecklist() { try { localStorage.setItem('osc_checklists_v3', JSON.stringify(checklistProgress)); } catch (e) {} }
+
+      var toastTimer = null;
+      function showToast(msg) {
+        var box = document.getElementById('toastBox'); if (!box) return;
+        box.textContent = msg; box.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { box.classList.remove('show'); }, 2500);
+      }
+      function copyTextSafe(text, msg) {
+        try {
+          var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed'; ta.style.left = '-9999px'; document.body.appendChild(ta);
+          ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+          showToast(msg || 'Copied to clipboard.');
+        } catch (e) { showToast('Unable to copy.'); }
+      }
+      function downloadMarkdown(filename, content) {
+        try {
+          var blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+          var url = URL.createObjectURL(blob); var a = document.createElement('a');
+          a.href = url; a.download = filename; document.body.appendChild(a); a.click();
+          document.body.removeChild(a); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          showToast('Downloaded ' + filename);
+        } catch (e) { copyTextSafe(content, 'Copied markdown instead.'); }
+      }
+      function escapeHtml(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      window.navigateView = function (viewName) {
+        document.querySelectorAll('.view-section').forEach(function (s) { s.classList.add('hidden'); });
+        var t = document.getElementById('view-' + viewName); if (t) t.classList.remove('hidden');
+        document.querySelectorAll('.top-nav-link').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-view') === viewName); });
+        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+      };
+      document.querySelectorAll('.top-nav-link').forEach(function (b) {
+        b.addEventListener('click', function () { window.navigateView(b.getAttribute('data-view')); });
+      });
+
+      function createVolumeCard(vol) {
+        var btn = document.createElement('button'); btn.type = 'button';
+        btn.className = 'book-volume' + (vol.flagship ? '' : ' seeded');
+        btn.style.background = vol.spineColor;
+        var shortEd = vol.version.split('·')[0].trim();
+        var tag = vol.volLabel.split('·')[0].trim() + ' · ' + shortEd;
+        var oneLine = vol.subtitle.split(',')[0].split(':')[0];
+        btn.innerHTML =
+          '<div class="pt-1">' +
+            '<div class="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[#E6C98B]/90 mb-3">' + escapeHtml(tag) + '</div>' +
+            '<h4 class="font-serif-display ' + (vol.flagship ? 'text-3xl' : 'text-2xl') + ' font-semibold leading-tight text-white">' + escapeHtml(vol.title) + '</h4>' +
+            '<p class="text-xs text-white/75 mt-2 leading-snug">' + escapeHtml(oneLine) + '</p>' +
+          '</div>' +
+          '<div class="pt-3 mt-4 border-t border-white/15 flex items-center justify-between text-[11px] text-[#E6C98B]">' +
+            '<span class="font-mono-tech">' + (vol.id === 'reclamation-2' ? 'Ready · 5 Example Sub-Projects' : (vol.flagship ? 'Ready' : 'Seeded')) + '</span><span>Open &rarr;</span>' +
+          '</div>';
+        btn.addEventListener('click', function () { window.openDossier(vol.id, null); });
+        return btn;
+      }
+
+      function renderLibrary() {
+        var d = document.getElementById('shelfDoctrine');
+        var bf = document.getElementById('shelfBlueprintsFlagship');
+        var bs = document.getElementById('shelfBlueprintsSeeded');
+        d.innerHTML = ''; bf.innerHTML = ''; bs.innerHTML = '';
+        VOLUMES.forEach(function (v) {
+          var card = createVolumeCard(v);
+          if (v.shelf === 'doctrines') d.appendChild(card);
+          else if (v.flagship) bf.appendChild(card);
+          else bs.appendChild(card);
+        });
+      }
+
+      function renderDataView() {
+        document.getElementById('dataVitalRows').innerHTML = VITAL_SIGNS.map(function (v) {
+          var dot = v.badge === 'badge-red' ? 'dot-rust' : (v.badge === 'badge-amber' ? 'dot-ochre' : 'dot-forest');
+          return '<tr><td class="px-6 py-4 font-medium text-[#17191C] align-top">' + v.id + '. ' + escapeHtml(v.name) + '</td><td class="px-6 py-4 font-mono-tech text-xs text-[#17191C] align-top whitespace-nowrap">' + escapeHtml(v.reading) + '</td><td class="px-6 py-4 text-xs text-[#454A52] align-top whitespace-nowrap"><span class="status-dot ' + dot + '"></span>' + escapeHtml(v.status) + '</td><td class="px-6 py-4 text-xs text-[#454A52] align-top leading-relaxed">' + escapeHtml(v.note) + '</td></tr>';
+        }).join('');
+        document.getElementById('dataStrataRows').innerHTML = GEOLOGICAL_STRATA.map(function (s) {
+          return '<tr><td class="py-2.5 pr-4 font-medium text-[#17191C] whitespace-nowrap">' + escapeHtml(s[0]) + '</td><td class="py-2.5 pr-4 text-[#1E3D2F]">' + escapeHtml(s[1]) + '</td><td class="py-2.5 text-[#6C463B]">' + escapeHtml(s[2]) + '</td></tr>';
+        }).join('');
+        renderPolicyLedger();
+      }
+
+      var POLICY_LEDGER = [
+        {
+          id: 'baaja',
+          instrument: 'BAAJA Permitting Reform (Dec 3, 2026)',
+          problem: 'NEPA & interstate transmission siting',
+          strength: '150-day litigation window, anti-vacatur, FERC ≥230 kV backstop',
+          gap: 'Downstream transformer, skilled-trade, and state PUC queues remain.'
+        },
+        {
+          id: 'doe-lpo-osc',
+          instrument: 'DOE LPO & Office of Strategic Capital (OSC)',
+          problem: 'Long-duration debt & loan guarantees',
+          strength: 'Crowds in private capital without direct deficit grants',
+          gap: 'Slow underwriting vs. Layer 2 syndication timelines.'
+        },
+        {
+          id: 'dpa-title-iii',
+          instrument: 'DPA Title III Off-Takes',
+          problem: 'Critical mineral & defense supply-chain demand',
+          strength: 'Fixed-price bankable revenue floors',
+          gap: 'Fragmented across small pilot awards; refining bottlenecks persist (93% rare earths exported).'
+        },
+        {
+          id: 'chips-equity',
+          instrument: 'CHIPS Act Grants & Equity Conversions',
+          problem: 'Domestic semiconductor fabrication',
+          strength: 'Catalyzes allied and domestic greenfield fabs',
+          gap: 'Subsidy-heavy reliance risks soft discipline without hard milestone exits.'
+        },
+        {
+          id: 'sec-232-301',
+          instrument: 'Section 232 / 301 Tariffs',
+          problem: 'Trade defense & strategic reshoring',
+          strength: 'Protects core upstream nodes from adversarial dumping',
+          gap: 'Uncoordinated upstream tariffs raise downstream manufacturing & export costs unless paired with allied waivers.'
+        },
+        {
+          id: 'road-housing',
+          instrument: '21st Century ROAD to Housing Act (July 11, 2026)',
+          problem: 'Federal housing supply catalyst',
+          strength: 'Puts supply reform on the federal ledger',
+          gap: 'Diluted voluntary CDBG pilot lacks strong binding preemption on by-right zoning and shot clocks.'
+        }
+      ];
+
+      function renderPolicyLedger() {
+        var tbody = document.getElementById('policyLedgerRows');
+        if (!tbody) return;
+        tbody.innerHTML = POLICY_LEDGER.map(function (row, idx) {
+          return (
+            '<tr>' +
+              '<td class="px-6 py-4 font-medium text-[#17191C] align-top">' + escapeHtml(row.instrument) + '</td>' +
+              '<td class="px-6 py-4 text-xs text-[#454A52] align-top">' + escapeHtml(row.problem) + '</td>' +
+              '<td class="px-6 py-4 text-xs text-[#353940] align-top leading-relaxed space-y-1">' +
+                '<div><strong class="text-[#1E3D2F]">Strength:</strong> ' + escapeHtml(row.strength) + '</div>' +
+                '<div><strong class="text-[#6C463B]">Gap:</strong> ' + escapeHtml(row.gap) + '</div>' +
+              '</td>' +
+              '<td class="px-6 py-4 align-top whitespace-nowrap">' +
+                '<div class="flex flex-col items-start gap-2">' +
+                  '<span class="font-mono-tech text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-[#FAF8F4] border border-[#E0DBD0] text-[#6C727C]">Open to Track</span>' +
+                  '<div class="flex flex-wrap items-center gap-1.5">' + '<a href="https://github.com/energeia777/openstatecraft-us/issues/new?template=claim_policy_ledger.yml&amp;instrument=' + encodeURIComponent(row.instrument) + '" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded bg-[#17191C] hover:bg-[#2B2F36] font-mono-tech text-[10px] font-semibold text-white whitespace-nowrap">Claim Issue →</a>' + '<button type="button" class="ledger-claim-btn px-2.5 py-1 rounded border border-[#CDC6B7] bg-white hover:bg-[#EFECE5] font-mono-tech text-[10px] font-semibold text-[#17191C] cursor-pointer" data-lidx="' + idx + '">Claim (.md)</button>' + '</div>' +
+                '</div>' +
+              '</td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        tbody.querySelectorAll('.ledger-claim-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var row = POLICY_LEDGER[parseInt(btn.getAttribute('data-lidx'), 10)];
+            if (!row) return;
+            var md = [
+              '# Open Statecraft Policy Ledger Claim',
+              '- **Instrument / Act:** ' + row.instrument,
+              '- **Problem Targeted:** ' + row.problem,
+              '- **Review Cadence:** Quarterly audit',
+              '- **Originator:** [Your name / role]',
+              '- **Agent Assist:** [Optional AI tooling note]',
+              '',
+              '## Current Baseline',
+              '- **Strength:** ' + row.strength,
+              '- **Key Gap:** ' + row.gap,
+              '',
+              '## Quarterly Update Plan',
+              '- Data sources & statutory milestones to verify:',
+              '- Measurable outcome metrics (cost, timeline, throughput):',
+              '- Recommended surgical redline or private-sector unlock:'
+            ].join('\n');
+            copyTextSafe(md, 'Claim template copied (.md).');
+          });
+        });
+      }
+
+      function renderAuditsView() {
+        var grid = document.getElementById('auditsGrid'); grid.innerHTML = '';
+        ['federal-capitalism', 'reclamation-2'].forEach(function (id) {
+          var vol = VOLUMES.find(function (v) { return v.id === id; });
+          var items = getScorecardItems(id); if (!vol || !items) return;
+          var card = document.createElement('div');
+          card.className = 'bg-white border border-[#E0DBD0] rounded-lg p-6 flex flex-col justify-between gap-5';
+          card.style.borderTop = '3px solid ' + (id === 'federal-capitalism' ? '#1B2A4A' : '#1E3D2F');
+          var checks = items.map(function (it) {
+            var isRed = it.weight < 0;
+            return '<label class="flex items-start gap-2.5 text-xs cursor-pointer select-none py-1.5 px-2 rounded hover:bg-[#F7F5F0]"><input type="checkbox" class="sc-cb mt-0.5 rounded ' + (isRed ? 'accent-[#9E3A32]' : 'accent-[#1E3D2F]') + '" data-weight="' + it.weight + '" data-label="' + escapeHtml(it.label) + '" /><span class="' + (isRed ? 'text-[#842F28] font-medium' : 'text-[#353940]') + '">' + escapeHtml(it.label) + '</span></label>';
+          }).join('');
+          card.innerHTML =
+            '<div class="space-y-4">' +
+              '<div><div class="font-mono-tech text-[10px] uppercase tracking-wider text-[#6C727C]">' + escapeHtml(vol.volLabel) + '</div><h3 class="font-serif-display text-2xl font-bold text-[#17191C] mt-0.5">' + escapeHtml(vol.title) + '</h3></div>' +
+              '<input type="text" class="sc-subj w-full px-3 py-2 rounded-md border border-[#DED9CD] bg-[#FAF8F4] text-xs focus:outline-none focus:border-[#1B2A4A]" placeholder="Bill, project, or proposal name..." />' +
+              '<div class="space-y-1">' + checks + '</div>' +
+            '</div>' +
+            '<div class="space-y-3 pt-2 border-t border-[#EFECE5]">' +
+              '<div class="sc-verdict p-3 rounded-md bg-[#FAF8F4] border border-[#E0DBD0] text-xs font-medium text-[#454A52]">Select criteria above to compute live verdict.</div>' +
+              '<button type="button" class="sc-copy w-full py-2 rounded-md text-xs font-semibold bg-[#17191C] hover:bg-[#2B2F36] text-white cursor-pointer">Copy Audit Brief (.md)</button>' +
+            '</div>';
+          var cbs = card.querySelectorAll('.sc-cb'), vEl = card.querySelector('.sc-verdict'), sEl = card.querySelector('.sc-subj');
+          function calc() {
+            var sc = 0, ch = [], rf = false;
+            cbs.forEach(function (c) { if (c.checked) { var w = parseInt(c.getAttribute('data-weight'), 10); sc += w; if (w < 0) rf = true; ch.push(c.getAttribute('data-label')); } });
+            if (!ch.length) { vEl.className = 'sc-verdict p-3 rounded-md bg-[#FAF8F4] border border-[#E0DBD0] text-xs font-medium text-[#454A52]'; vEl.textContent = 'Select criteria above to compute live verdict.'; return { label: 'UNSCORED', score: 0, checked: [] }; }
+            var lbl = (rf || sc <= 1) ? 'HARD REDLINE / REDESIGN REQUIRED' : (sc <= 4 ? 'CONDITIONAL PASS — ADD GUARDRAILS' : 'STRONG ALIGNMENT — GREENLIGHT');
+            vEl.className = 'sc-verdict p-3 rounded-md text-xs font-semibold ' + ((rf || sc <= 1) ? 'verdict-rust' : (sc <= 4 ? 'verdict-amber' : 'verdict-green'));
+            vEl.textContent = lbl + ' (Score: ' + sc + ')';
+            return { label: lbl, score: sc, checked: ch };
+          }
+          cbs.forEach(function (c) { c.addEventListener('change', calc); });
+          card.querySelector('.sc-copy').addEventListener('click', function () {
+            var r = calc(); var subj = (sEl && sEl.value.trim()) ? sEl.value.trim() : 'Untitled Policy / Project';
+            copyTextSafe(['# Open Statecraft 60-Second Audit Brief', '- **Framework:** ' + vol.title + ' (' + vol.version + ')', '- **Subject:** ' + subj, '- **Verdict:** ' + r.label + ' (Score: ' + r.score + ')', '- **Checked Criteria:**', r.checked.length ? r.checked.map(function (c) { return '  - ' + c; }).join('\n') : '  - None selected'].join('\n'), 'Audit brief copied (.md).');
+          });
+          grid.appendChild(card);
+        });
+      }
+
+      function renderPresentation(volId, mountEl) {
+        var slides = PRESENTATIONS[volId]; if (!mountEl || !slides) return;
+        activeDeckState.volId = volId;
+        if (activeDeckState.idx >= slides.length || activeDeckState.idx < 0) activeDeckState.idx = 0;
+        var s = slides[activeDeckState.idx];
+        var bg = s.theme === 'navy' ? '#141D2E' : (s.theme === 'forest' ? '#1A241E' : '#FFFFFF');
+        var tc = (s.theme === 'navy' || s.theme === 'forest') ? '#F7F5F0' : '#17191C';
+        var ec = s.theme === 'navy' ? '#E6C98B' : (s.theme === 'forest' ? '#DF956A' : (volId === 'reclamation-2' ? '#1E3D2F' : '#1B2A4A'));
+        var dots = slides.map(function (_, i) { return '<button type="button" class="deck-dot' + (i === activeDeckState.idx ? ' active' : '') + '" data-deck-goto="' + i + '" aria-label="Slide ' + (i + 1) + '"></button>'; }).join('');
+        mountEl.innerHTML =
+          '<div class="deck-shell">' +
+            '<div class="deck-stage" style="background:' + bg + ';"><div class="font-mono-tech text-[11px] uppercase tracking-[0.14em] font-semibold mb-3" style="color:' + ec + ';">' + escapeHtml(s.eyebrow) + '</div><h3 class="font-serif-display text-3xl sm:text-4xl font-semibold leading-tight mb-4" style="color:' + tc + ';">' + escapeHtml(s.title) + '</h3><div>' + s.body + '</div></div>' +
+            '<div class="px-5 py-3.5 bg-[#FAF8F4] border-t border-[#E0DBD0] flex items-center justify-between gap-3 flex-wrap">' +
+              '<button type="button" class="deck-nav-btn" id="deckPrevBtn"' + (activeDeckState.idx === 0 ? ' disabled' : '') + '>&larr; Prev</button>' +
+              '<div class="flex items-center gap-2"><div class="flex items-center gap-1.5">' + dots + '</div><span class="font-mono-tech text-[11px] text-[#6C727C] ml-2">' + (activeDeckState.idx + 1) + ' / ' + slides.length + '</span></div>' +
+              '<button type="button" class="deck-nav-btn" id="deckNextBtn"' + (activeDeckState.idx === slides.length - 1 ? ' disabled' : '') + '>Next &rarr;</button>' +
+            '</div>' +
+          '</div>' +
+          '<p class="text-[11px] text-[#6C727C] text-center mt-2.5 font-mono-tech">Use Left / Right arrow keys to step through slides</p>';
+        mountEl.querySelector('#deckPrevBtn').addEventListener('click', function () { if (activeDeckState.idx > 0) { activeDeckState.idx--; renderPresentation(volId, mountEl); } });
+        mountEl.querySelector('#deckNextBtn').addEventListener('click', function () { if (activeDeckState.idx < slides.length - 1) { activeDeckState.idx++; renderPresentation(volId, mountEl); } });
+        mountEl.querySelectorAll('[data-deck-goto]').forEach(function (d) { d.addEventListener('click', function () { activeDeckState.idx = parseInt(d.getAttribute('data-deck-goto'), 10); renderPresentation(volId, mountEl); }); });
+      }
+
+      function getVolCheckMap(id) { if (!checklistProgress[id]) checklistProgress[id] = {}; return checklistProgress[id]; }
+      function ownerBadgeClass(o) { return o === 'FED' ? 'owner-fed' : (o === 'STATE' ? 'owner-state' : (o === 'COMPACT' ? 'owner-compact' : 'owner-private')); }
+
+      function renderChecklist(vol, mountEl) {
+        if (!mountEl || !vol.checklist || !vol.checklist.length) return;
+        var map = getVolCheckMap(vol.id), af = mountEl.getAttribute('data-filter') || 'ALL';
+        var total = 0, done = 0;
+        vol.checklist.forEach(function (g) { g.items.forEach(function (it) { it.subtasks.forEach(function (st) { total++; if (map[st.id]) done++; }); }); });
+        var pct = total ? Math.round((done / total) * 100) : 0;
+        var fBtns = ['ALL', 'FED', 'STATE', 'COMPACT', 'PRIVATE'].map(function (f) { return '<button type="button" class="cl-filter-btn' + (af === f ? ' active' : '') + '" data-cl-filter="' + f + '">' + (f === 'ALL' ? 'All Tiers' : f) + '</button>'; }).join('');
+        var groupsHtml = vol.checklist.map(function (grp, gIdx) {
+          var gt = 0, gd = 0, vis = '';
+          grp.items.forEach(function (item) {
+            var fSubs = item.subtasks.filter(function (st) { return af === 'ALL' || st.owner === af; });
+            item.subtasks.forEach(function (st) { gt++; if (map[st.id]) gd++; });
+            if (!fSubs.length) return;
+            var itDone = item.subtasks.filter(function (st) { return !!map[st.id]; }).length;
+            var allC = itDone === item.subtasks.length;
+            var sHtml = fSubs.map(function (st) {
+              var ck = !!map[st.id];
+              return '<label class="flex items-start gap-2.5 py-1.5 pl-2 rounded hover:bg-[#F3F0E8] cursor-pointer select-none"><input type="checkbox" class="cl-sub-cb mt-0.5 rounded accent-[#1E3D2F]" data-sub-id="' + escapeHtml(st.id) + '"' + (ck ? ' checked' : '') + ' /><span class="text-xs leading-relaxed ' + (ck ? 'line-through text-[#8A8F99]' : 'text-[#2D3139]') + '"><span class="inline-block font-mono-tech text-[9px] uppercase font-semibold px-1.5 py-0.5 rounded mr-1.5 ' + ownerBadgeClass(st.owner) + '">' + escapeHtml(st.owner) + '</span>' + escapeHtml(st.text) + '</span></label>';
+            }).join('');
+            vis += '<div class="rounded-lg border border-[#EFECE5] bg-[#FAF8F4] p-3.5 space-y-2"><div class="flex items-start justify-between gap-2"><label class="flex items-start gap-2.5 cursor-pointer select-none flex-1"><input type="checkbox" class="cl-parent-cb mt-0.5 rounded accent-[#1B2A4A]" data-item-id="' + escapeHtml(item.id) + '"' + (allC ? ' checked' : '') + ' /><span class="text-xs font-semibold ' + (allC ? 'line-through text-[#6C727C]' : 'text-[#17191C]') + '">' + escapeHtml(item.title) + '</span></label><span class="font-mono-tech text-[10px] px-2 py-0.5 rounded ' + (allC ? 'verdict-green' : 'bg-[#EFECE5] text-[#454A52]') + ' shrink-0">' + itDone + '/' + item.subtasks.length + '</span></div><div class="pl-5 border-l-2 border-[#E0DBD0] space-y-0.5">' + sHtml + '</div></div>';
+          });
+          if (!vis) return '';
+          return '<details class="bg-white rounded-lg border border-[#E0DBD0] overflow-hidden"' + (gIdx < 2 || af !== 'ALL' ? ' open' : '') + '><summary class="px-5 py-3.5 flex items-center justify-between gap-2 cursor-pointer hover:bg-[#FAF8F4] select-none"><span class="text-sm font-semibold text-[#17191C]">' + escapeHtml(grp.track) + '</span><span class="font-mono-tech text-[10px] font-semibold px-2 py-0.5 rounded ' + (gd === gt && gt > 0 ? 'verdict-green' : 'bg-[#EFECE5] text-[#17191C]') + ' shrink-0">' + gd + '/' + gt + '</span></summary><div class="px-5 pb-5 pt-1 space-y-3">' + vis + '</div></details>';
+        }).join('');
+        mountEl.innerHTML =
+          '<div class="bg-white rounded-lg p-5 border border-[#E0DBD0] space-y-3.5">' +
+            '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div><div class="font-mono-tech text-[10px] uppercase tracking-wider text-[#1E3D2F] font-semibold">Operational Tracker</div><h3 class="font-serif-display text-2xl font-semibold text-[#17191C]">Execution Checklist</h3></div><button type="button" id="btnExportChecklist" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-[#17191C] hover:bg-[#2E3238] text-white cursor-pointer shrink-0">Copy Progress (.md)</button></div>' +
+            '<div class="space-y-1.5"><div class="flex items-center justify-between text-xs font-mono-tech"><span class="text-[#454A52]">Overall Completion</span><span class="font-semibold text-[#17191C]">' + done + ' / ' + total + ' Sub-Tasks (' + pct + '%)</span></div><div class="w-full h-2 bg-[#EFECE5] rounded-full overflow-hidden"><div class="h-full bg-[#1E3D2F] transition-all duration-300" style="width:' + pct + '%"></div></div></div>' +
+            '<div class="flex flex-wrap items-center gap-1.5 pt-1">' + fBtns + '</div>' +
+          '</div>' + (groupsHtml || '<div class="bg-white rounded-lg p-5 border border-[#E0DBD0] text-xs text-[#6C727C]">No tasks match this tier filter.</div>');
+        vol.checklist.forEach(function (g) { g.items.forEach(function (it) {
+          var pCb = mountEl.querySelector('.cl-parent-cb[data-item-id="' + it.id + '"]'); if (!pCb) return;
+          var dc = it.subtasks.filter(function (st) { return !!map[st.id]; }).length;
+          pCb.indeterminate = dc > 0 && dc < it.subtasks.length;
+        }); });
+        mountEl.querySelectorAll('[data-cl-filter]').forEach(function (b) { b.addEventListener('click', function () { mountEl.setAttribute('data-filter', b.getAttribute('data-cl-filter')); renderChecklist(vol, mountEl); }); });
+        var eb = mountEl.querySelector('#btnExportChecklist');
+        if (eb) eb.addEventListener('click', function () {
+          var lines = ['# ' + vol.title + ' (' + vol.version + ') — Execution Checklist Progress', '- **Completion:** ' + done + ' / ' + total + ' sub-tasks (' + pct + '%)', ''];
+          vol.checklist.forEach(function (g) {
+            lines.push('## ' + g.track);
+            g.items.forEach(function (it) {
+              var allD = it.subtasks.every(function (st) { return !!map[st.id]; });
+              lines.push('- [' + (allD ? 'x' : ' ') + '] **' + it.title + '**');
+              it.subtasks.forEach(function (st) { lines.push('  - [' + (map[st.id] ? 'x' : ' ') + '] `[' + st.owner + ']` ' + st.text); });
+            });
+            lines.push('');
+          });
+          copyTextSafe(lines.join('\n'), 'Checklist progress copied (.md).');
+        });
+        mountEl.querySelectorAll('.cl-sub-cb').forEach(function (c) { c.addEventListener('change', function () { map[c.getAttribute('data-sub-id')] = c.checked; saveChecklist(); renderChecklist(vol, mountEl); }); });
+        mountEl.querySelectorAll('.cl-parent-cb').forEach(function (c) { c.addEventListener('change', function () {
+          var id = c.getAttribute('data-item-id');
+          vol.checklist.forEach(function (g) { g.items.forEach(function (it) { if (it.id === id) it.subtasks.forEach(function (st) { map[st.id] = c.checked; }); }); });
+          saveChecklist(); renderChecklist(vol, mountEl);
+        }); });
+      }
+
+
+      // =========================================================================
+      // RECLAMATION 2.0 — 5 ILLUSTRATIVE SUB-PROJECT ONE-PAGERS
+      // =========================================================================
+      var REC_SUBPROJECTS = [
+        {
+          id: 'egs-cluster',
+          num: '01',
+          title: 'Geothermal Compute-Industrial Cluster',
+          region: 'Utah / Nevada',
+          tag: 'Strongest Near-Term Wedge',
+          status: 'Illustrative Example · Open for Operator Redlines',
+          goal: 'Pair 24/7 Enhanced Geothermal (EGS) firm power with a general-use, plumbed industrial and compute park—anchoring co-located loads (mineral processing, precision or defense manufacturing) alongside AI compute with local revenue sharing.',
+          whyNow: 'Commercial EGS crossed first power at Fervo Cape Station (Sept 2026), proving firm baseload can scale inside Western bedrock. Bypasses 61-month transmission interconnection queues via behind-the-fence firm generation while earning durable county backing instead of single-tenant data-center pushback.',
+          financing: 'Zero open-ended deficit grants. Capitalized by private anchor tenant PPAs, DOE LPO / revolving debt guarantees, and Tenant-Exit industrial park leases where shared power, water, and roads are owned as general-use site infrastructure. Mandatory host-county revenue-sharing formula turns local taxing districts into equity beneficiaries.',
+          plugIns: [
+            { layer: 'Federal', detail: 'BLM categorical exclusions for EGS drill pads; DOE LPO credit guarantees; BAAJA 1-yr EA / 2-yr EIS shot clocks and Sec. 1401 anti-revocation.' },
+            { layer: 'State', detail: '12-month PUC siting clocks in UT/NV; oil-and-gas style drilling permit reciprocity; Tenant-Exit covenants for multi-tenant industrial sites; optional 5–15% State SWF slice.' },
+            { layer: 'Private Sector', detail: 'Modular EGS drilling EPCs, co-located compute and mineral/defense off-takers, Layer 2 infrastructure debt syndicates, and Layer 3 geothermal/construction surety.' }
+          ],
+          catchAndFirstStep: 'Main catch: matching 24/7 geothermal drilling capex schedules with anchor industrial load credit quality while keeping multi-tenant exit flexibility intact. First concrete step: draft a 1-page multi-tenant site term sheet for one UT or NV corridor comparing closed-loop EGS power costs against congested regional grid queues.'
+        },
+        {
+          id: 'ca-mw-water',
+          num: '02',
+          title: 'California–Mountain West Water Exchange',
+          region: 'CA / Lower & Upper Basin',
+          tag: 'Policy Term Sheet',
+          status: 'Illustrative Example · Open for Operator Redlines',
+          goal: 'Finance 500k–1M AF/yr of net-new coastal water (nuclear-paired desalination with subsurface intakes and brine mineral recovery, plus recycled water) that legally retires equivalent California Colorado River diversions 1:1 upstream.',
+          whyNow: 'Actual Colorado River flows (~12.3 maf) sit structurally below the 15 maf Compact allocation, forcing a high-stakes 2027–2028 stopgap reckoning. Creating physical net-new coastal supply replaces zero-sum rationing fights across seven states with an expandable basin exchange.',
+          financing: 'Zero open-ended deficit grants. Backed by an interstate Water Exchange Compact, Reclamation/DOE LPO revolving credit, and long-term municipal water off-take contracts—partially offset by co-located brine mineral recovery (lithium, magnesium, industrial salts) and lower-cost nuclear power pairing.',
+          plugIns: [
+            { layer: 'Federal', detail: 'Post-2028 Colorado River Operating Guidelines recognizing 1:1 exchange credits; Reclamation revolving credit; Tribal Winters-doctrine water equity settlements granting interstate leasing rights.' },
+            { layer: 'State / Compact', detail: 'Binding 7-state Water Exchange Compact; California statutory CEQA & Coastal Commission fast-tracking for designated desal sites; repeal of inland "use-it-or-lose-it" forfeiture rules.' },
+            { layer: 'Private Sector', detail: 'Modular RO desalination EPCs, subsurface slant-well intake engineers, brine mineral recovery operators, and long-duration municipal bond / Layer 2 project-finance syndicates.' }
+          ],
+          catchAndFirstStep: 'Main catch: bridging coastal permitting timelines and energy costs (35–50% of desal OpEx) with binding, legally enforceable upstream diversion retirements. First concrete step: publish a 2-page Exchange Term Sheet linking inland co-financing milestones directly to California CEQA/Coastal permit clocks and 1:1 river accounting.'
+        },
+        {
+          id: 'coal-repower',
+          num: '03',
+          title: 'Retiring Coal Plant Repowering',
+          region: 'Single-Site WY / UT / CO',
+          tag: 'Grid Queue Bypass',
+          status: 'Illustrative Example · Open for Operator Redlines',
+          goal: 'Repower one retiring Western coal plant with Small Modular Reactor (SMR) nuclear or closed-loop geothermal—reusing existing high-voltage switchyards, rail spurs, and cooling-water rights to deliver firm baseload years faster than greenfield builds.',
+          whyNow: 'The median U.S. grid interconnection queue stands at 61 months across 2,061 GW of active requests, compounded by 30–36 month large power transformer (LPT) lead times. Existing coal sites already hold energized substations, legacy right-of-way, water permits, and skilled industrial workforces.',
+          financing: 'Zero open-ended deficit grants. Utility-backed long-term PPAs blended with DOE LPO loan guarantees, fixed-price COTS off-take milestones, and private Layer 2 project debt sized to capture reused transmission and brownfield site savings.',
+          plugIns: [
+            { layer: 'Federal', detail: 'NRC standardized Part 53 rapid-review pathway coordinated with Idaho National Lab (INL); DOE LPO credit support; BAAJA permitting protection on site upgrades.' },
+            { layer: 'State', detail: 'WY, UT, or CO utility commission fast-tracking for brownfield interconnection transfers, water-right continuity, and host-county transition property-tax stabilization.' },
+            { layer: 'Private Sector', detail: 'SMR or EGS technology vendors, legacy utility site owners, EPC contractors, Layer 3 nuclear/construction surety underwriters, and local trades retraining pipelines.' }
+          ],
+          catchAndFirstStep: 'Main catch: synchronizing coal-unit retirement dates, NRC licensing schedules, and FOAK cost-overrun risk without passing open-ended balance-sheet exposure to ratepayers. First concrete step: inventory retiring WY/UT/CO coal switchyards with ≥500 MW interconnection capacity and screen top 3 candidates for a pilot term sheet.'
+        },
+        {
+          id: 'subterranean-pilot',
+          num: '04',
+          title: 'Subterranean Defense & Compute Pilot',
+          region: 'Utah / Nevada',
+          tag: 'Hardened Infrastructure',
+          status: 'Illustrative Example · Open for Operator Redlines',
+          goal: 'Site high-value AI/defense compute and critical industrial equipment inside dry Western granite/basalt formations or legacy hardrock corridors—combining natural physical hardening and stable passive cooling with unspoiled surface vistas.',
+          whyNow: 'Surface-exposed strategic assets face rising kinetic, drone, and grid-resilience risks while drawing visual opposition across open Western landscapes. Placing high-density strategic loads underground leverages Mountain West defense-in-depth geology behind the Sierra and Rocky barriers.',
+          financing: 'Zero open-ended deficit grants. Financed via DoD DPA Title III / COTS fixed-price service off-takes, commercial hyperscale colocation leases, and revolving credit against long-lived rock-cavern shells (100-yr structural life paired with 3–7 yr modular interior compute).',
+          plugIns: [
+            { layer: 'Federal', detail: 'Western Bedrock & Legacy Hardrock Corridor Atlas clearing candidate defense/AI zones; DoD COTS procurement off-takes; BAAJA streamlined environmental reviews.' },
+            { layer: 'State', detail: 'Geotechnical safety standards, subterranean right-of-way and mineral-estate clarity, and expedited local zoning where heavy industrial footprint moves underground.' },
+            { layer: 'Private Sector', detail: 'Hardrock tunneling and cavern EPCs, secure compute operators, Layer 2 infrastructure funds, and Layer 3 geotechnical surety & catastrophe reinsurers.' }
+          ],
+          catchAndFirstStep: 'Main catch: upfront cavern excavation cost per square foot and absence of standardized Layer 3 geotechnical surety products for multi-tenant underground compute. First concrete step: compare $/sq ft and thermal-cooling OpEx between rehabilitating a legacy hardrock corridor versus new granite excavation, paired with an underwriter risk checklist.'
+        },
+        {
+          id: 'watershed-quickwin',
+          num: '05',
+          title: '12–24 Month Watershed Quick-Win Pilot',
+          region: 'Single-County Western Forest / Basin',
+          tag: 'Early Trust Builder',
+          status: 'Illustrative Example · Open for Operator Redlines',
+          goal: 'Execute a fast, low-cost county pilot pairing mechanical forest thinning (feeding local mass-timber and biochar mills) with Beaver Dam Analogs (BDAs) to re-hydrate riparian meadows, cut wildfire fuel loads, and earn immediate local trust.',
+          whyNow: 'Large energy, water, and mineral projects take 3–10 years to deliver visible benefits. Delivering measurable fire-resilience, water-retention, and habitat wins inside 12–24 months proves Reclamation 2.0 protects and improves living Western landscapes—building real alignment with ranchers, counties, and outdoorsmen.',
+          financing: 'Zero open-ended federal deficit grants. Funded by Good Neighbor Authority timber/biochar sale proceeds, Pittman-Robertson wildlife funds, wildfire-mitigation insurance discounts (6:1 to 31:1 verified physical mitigation ROI), and earmarked local endowment matches.',
+          plugIns: [
+            { layer: 'Federal', detail: 'USFS/BLM categorical exclusions for BDAs, mechanical thinning, and prescribed burns; fast-tracked Good Neighbor Authority cooperative agreements.' },
+            { layer: 'State / County', detail: 'County conservation districts, state forestry timber/biochar contracts, fish-and-game habitat partnerships, and streamlined riparian restoration permitting.' },
+            { layer: 'Private Sector', detail: 'Regional logging/mass-timber mills, biochar producers, ranching landowners, conservation NGOs, and Layer 3 property insurers pricing wildfire fuel-reduction credits.' }
+          ],
+          catchAndFirstStep: 'Main catch: scaling mechanical thinning reliably without viable local timber/biochar off-take mills to absorb low-value slash. First concrete step: select one high-fire-risk Western county, map 1–2 riparian tributary miles for BDA installation plus adjacent thinning units, and line up one local mill off-take letter.'
+        }
+      ];
+
+      function buildSubprojectMarkdown(sp) {
+        var lines = [
+          '# Reclamation 2.0 Sub-Project One-Pager: ' + sp.title,
+          '- **Region:** ' + sp.region,
+          '- **Tag:** ' + sp.tag,
+          '- **Status:** ' + sp.status,
+          '- **Source:** openstatecraft.us (Reclamation 2.0 v1.6)',
+          '',
+          '## The Goal',
+          sp.goal,
+          '',
+          '## Why Now & Bottleneck Solved',
+          sp.whyNow,
+          '',
+          '## Financing Model',
+          sp.financing,
+          '',
+          '## Where the Map Plugs In'
+        ];
+        sp.plugIns.forEach(function (p) {
+          lines.push('- **' + p.layer + ':** ' + p.detail);
+        });
+        lines.push('', '## Main Catch to Solve & First Concrete Step', sp.catchAndFirstStep);
+        return lines.join('\n');
+      }
+
+      function renderSubprojects(mountEl, selectedId) {
+        if (!mountEl) return;
+
+        // Detail One-Pager View
+        if (selectedId) {
+          var sp = REC_SUBPROJECTS.find(function (x) { return x.id === selectedId; });
+          if (!sp) return renderSubprojects(mountEl, null);
+
+          var plugHtml = sp.plugIns.map(function (p) {
+            return (
+              '<div class="p-3.5 rounded-md bg-[#FAF8F4] border border-[#EFECE5] flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-4">' +
+                '<span class="font-mono-tech text-[10px] uppercase font-semibold tracking-wider text-[#1B2A4A] sm:w-28 shrink-0 pt-0.5">' + escapeHtml(p.layer) + '</span>' +
+                '<p class="text-sm text-[#353940] leading-relaxed flex-1">' + escapeHtml(p.detail) + '</p>' +
+              '</div>'
+            );
+          }).join('');
+
+          mountEl.innerHTML =
+            '<div class="space-y-6">' +
+              '<div class="flex flex-wrap items-center justify-between gap-3">' +
+                '<button type="button" id="spBackBtn" class="px-3 py-1.5 rounded-md border border-[#CDC6B7] bg-white hover:bg-[#EFECE5] text-xs font-semibold text-[#17191C] cursor-pointer">&larr; Back to Sub-Projects</button>' +
+                '<button type="button" id="spCopyMdBtn" class="px-3.5 py-1.5 rounded-md bg-[#17191C] hover:bg-[#2E3238] text-white text-xs font-semibold cursor-pointer">Copy One-Pager (.md)</button>' +
+              '</div>' +
+
+              '<article class="bg-white border border-[#E0DBD0] rounded-lg p-6 sm:p-8 space-y-6">' +
+                '<div class="border-b border-[#EFECE5] pb-5 space-y-2">' +
+                  '<div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono-tech text-[10px] uppercase tracking-wider text-[#6C727C]">' +
+                    '<span class="text-[#8F6C2E] font-semibold">Sub-Project ' + escapeHtml(sp.num) + ' · ' + escapeHtml(sp.tag) + '</span>' +
+                    '<span>·</span>' +
+                    '<span>' + escapeHtml(sp.region) + '</span>' +
+                  '</div>' +
+                  '<h3 class="font-serif-display text-3xl font-bold text-[#17191C] leading-tight">' + escapeHtml(sp.title) + '</h3>' +
+                  '<div class="text-xs text-[#6C727C] pt-1"><span class="status-dot dot-ochre"></span>' + escapeHtml(sp.status) + '</div>' +
+                '</div>' +
+
+                '<div class="space-y-2">' +
+                  '<div class="font-mono-tech text-[10px] uppercase tracking-wider text-[#1E3D2F] font-semibold">The Goal</div>' +
+                  '<p class="text-[15px] text-[#17191C] leading-relaxed font-medium">' + escapeHtml(sp.goal) + '</p>' +
+                '</div>' +
+
+                '<div class="space-y-2">' +
+                  '<div class="font-mono-tech text-[10px] uppercase tracking-wider text-[#8F6C2E] font-semibold">Why Now &amp; Bottleneck Solved</div>' +
+                  '<p class="text-sm text-[#353940] leading-relaxed">' + escapeHtml(sp.whyNow) + '</p>' +
+                '</div>' +
+
+                '<div class="space-y-2">' +
+                  '<div class="font-mono-tech text-[10px] uppercase tracking-wider text-[#1B2A4A] font-semibold">Financing Model (Zero Open-Ended Deficit Grants)</div>' +
+                  '<p class="text-sm text-[#353940] leading-relaxed">' + escapeHtml(sp.financing) + '</p>' +
+                '</div>' +
+
+                '<div class="space-y-2.5">' +
+                  '<div class="font-mono-tech text-[10px] uppercase tracking-wider text-[#6C727C] font-semibold">Where the Map Plugs In</div>' +
+                  '<div class="space-y-2">' + plugHtml + '</div>' +
+                '</div>' +
+
+                '<div class="p-4 rounded-md bg-[#F7F5F0] border-l-4 border-l-[#8F6C2E] border border-[#E0DBD0] space-y-1.5">' +
+                  '<div class="font-mono-tech text-[10px] uppercase tracking-wider text-[#8F6C2E] font-semibold">Main Catch to Solve &amp; First Concrete Step</div>' +
+                  '<p class="text-sm text-[#17191C] leading-relaxed">' + escapeHtml(sp.catchAndFirstStep) + '</p>' +
+                '</div>' +
+              '</article>' +
+            '</div>';
+
+          mountEl.querySelector('#spBackBtn').addEventListener('click', function () { renderSubprojects(mountEl, null); });
+          mountEl.querySelector('#spCopyMdBtn').addEventListener('click', function () {
+            copyTextSafe(buildSubprojectMarkdown(sp), 'One-Pager copied (.md).');
+          });
+          return;
+        }
+
+        // Index Grid View (5 Cards)
+        var cardsHtml = REC_SUBPROJECTS.map(function (sp) {
+          return (
+            '<button type="button" class="sp-open-card text-left w-full bg-white border border-[#E0DBD0] hover:border-[#CDC6B7] rounded-lg p-5 transition hover:shadow-md cursor-pointer flex flex-col justify-between gap-3" data-sp-id="' + escapeHtml(sp.id) + '">' +
+              '<div class="space-y-1.5">' +
+                '<div class="flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[10px] uppercase tracking-wider">' +
+                  '<span class="text-[#8F6C2E] font-semibold">' + escapeHtml(sp.num) + ' · ' + escapeHtml(sp.tag) + '</span>' +
+                  '<span class="text-[#6C727C]">' + escapeHtml(sp.region) + '</span>' +
+                '</div>' +
+                '<h4 class="font-serif-display text-2xl font-semibold text-[#17191C] leading-snug">' + escapeHtml(sp.title) + '</h4>' +
+                '<p class="text-xs text-[#454A52] leading-relaxed">' + escapeHtml(sp.goal) + '</p>' +
+              '</div>' +
+              '<div class="pt-3 border-t border-[#EFECE5] flex items-center justify-between text-[11px] font-mono-tech text-[#6C727C]">' +
+                '<span><span class="status-dot dot-ochre"></span>Illustrative · Open for Redlines</span>' +
+                '<span class="text-[#1E3D2F] font-semibold">Read One-Pager &rarr;</span>' +
+              '</div>' +
+            '</button>'
+          );
+        }).join('');
+
+        mountEl.innerHTML =
+          '<div class="space-y-5">' +
+            '<div class="space-y-1">' +
+              '<div class="font-mono-tech text-[10px] uppercase tracking-wider text-[#1E3D2F] font-semibold">Illustrative Sub-Projects · Open for Operator Redlines</div>' +
+              '<h3 class="font-serif-display text-2xl sm:text-3xl font-semibold text-[#17191C]">Five Concrete Example One-Pagers</h3>' +
+              '<p class="text-sm text-[#454A52] leading-relaxed">Select any sub-project below to open its calm, single-column executive one-pager with financing discipline, contributor plug-in nodes, and a copyable Markdown brief.</p>' +
+            '</div>' +
+            '<div class="grid grid-cols-1 gap-4">' + cardsHtml + '</div>' +
+          '</div>';
+
+        mountEl.querySelectorAll('.sp-open-card').forEach(function (card) {
+          card.addEventListener('click', function () {
+            renderSubprojects(mountEl, card.getAttribute('data-sp-id'));
+          });
+        });
+      }
+
+      function getVolumeTabs(vol) {
+        if (vol.id === 'federal-capitalism') return [{ key: 'intro', label: 'Intro Briefing' }, { key: 'exec', label: 'Overview' }, { key: 'arch', label: 'Architecture' }, { key: 'baseline', label: '2026 Baseline' }, { key: 'coalition', label: 'Coalition & Audits' }];
+        if (vol.id === 'reclamation-2') return [{ key: 'intro', label: 'Intro Briefing' }, { key: 'pillars', label: '5 Pillars' }, { key: 'subprojects', label: 'Sub-Projects (5)' }, { key: 'stack', label: 'Execution Stack' }, { key: 'defenses', label: 'Defenses & J-Curve' }, { key: 'checklist', label: 'Checklist (34)' }];
+        if (vol.checklist && vol.checklist.length) return [{ key: 'overview', label: 'Overview' }, { key: 'checklist', label: 'Checklist' }];
+        return [];
+      }
+
+      function buildReaderBody(vol) {
+        if (vol.id === 'federal-capitalism') {
+          var vitalRows = VITAL_SIGNS.map(function (v) { return '<tr class="border-b border-[#EFECE5] last:border-0"><td class="py-2.5 pr-3 font-medium">' + v.id + '. ' + escapeHtml(v.name) + '</td><td class="py-2.5 pr-3 font-mono-tech text-[11px]">' + escapeHtml(v.reading) + '</td><td class="py-2.5 text-xs"><span class="status-dot ' + (v.badge === 'badge-red' ? 'dot-rust' : 'dot-ochre') + '"></span>' + escapeHtml(v.status) + '</td></tr>'; }).join('');
+          var strataRows = GEOLOGICAL_STRATA.map(function (s) { return '<tr class="border-b border-[#EFECE5] last:border-0"><td class="py-2 pr-3 font-medium text-xs">' + escapeHtml(s[0]) + '</td><td class="py-2 pr-3 text-xs text-[#1E3D2F]">' + escapeHtml(s[1]) + '</td><td class="py-2 text-xs text-[#6C463B]">' + escapeHtml(s[2]) + '</td></tr>'; }).join('');
+          return (
+            '<div class="tab-panel active" data-panel="intro"><div id="deckMount"></div></div>' +
+            '<div class="tab-panel space-y-6" data-panel="exec">' +
+              '<blockquote class="bg-[#1B2A4A] text-white rounded-lg p-6 font-serif-display text-2xl leading-snug"><div class="font-mono-tech text-[10px] uppercase tracking-widest text-[#E6C98B] mb-2">In 20 Words</div>' + escapeHtml(vol.twentyWords) + '</blockquote>' +
+              '<div class="bg-white rounded-lg p-7 border border-[#E0DBD0] space-y-3"><h3 class="font-serif-display text-2xl font-semibold">Core Premise</h3><p class="text-[15px] text-[#353940] leading-relaxed">' + escapeHtml(vol.twoHundredWords) + '</p></div>' +
+              '<div class="grid grid-cols-1 sm:grid-cols-2 gap-5">' +
+                '<div class="bg-white rounded-lg p-5 border border-[#E0DBD0] text-sm text-[#454A52]"><div class="font-mono-tech text-[10px] uppercase text-[#8F6C2E] font-semibold mb-1.5">Capitalism · Compounding Engine</div><p>Private property, impersonal trust, limited liability; recursive surplus, cyber-physical synthesis, specialization, price signals, co-opetition; 4 adaptive mechanisms including <strong>Civic &amp; Social Feedback</strong>.</p></div>' +
+                '<div class="bg-white rounded-lg p-5 border border-[#E0DBD0] text-sm text-[#454A52]"><div class="font-mono-tech text-[10px] uppercase text-[#1B2A4A] font-semibold mb-1.5">Federalism · Constitutional Container</div><p>Continental common market, horizontal compacts, 38,000+ special districts; hard state budgets, exit rights, <strong>Impersonal Constitutional Floor</strong>, and polycentric experimentation.</p></div>' +
+              '</div>' +
+              '<div class="bg-white rounded-lg p-6 border border-[#E0DBD0] text-sm text-[#454A52]"><div class="font-mono-tech text-[10px] uppercase text-[#6C727C] font-semibold mb-2">Four Symmetrical Failure Modes</div><p><strong>1. Hyper-Centralization:</strong> Washington absorbs state functions. <strong>2. Sovereign Abdication:</strong> Naive outsourcing hollows 3-Gate capacity. <strong>3. Parochial Veto-cracy:</strong> Local NIMBYism blocks grids and housing. <strong>4. Financialization Trap:</strong> Reversion to mercantile/rentier arbitrage.</p></div>' +
+            '</div>' +
+            '<div class="tab-panel space-y-5" data-panel="arch">' +
+              '<div class="bg-white rounded-lg p-6 border border-[#E0DBD0] space-y-4 text-sm text-[#353940]"><h3 class="font-serif-display text-2xl font-semibold">Precision Guardrails</h3><p><strong>3-Gate Necessity Test:</strong> (1) Systemic Criticality, (2) &gt;3-yr physical re-entry lag, (3) Adversarial/chokepoint concentration.</p><p><strong>Fiscal Realism Rule:</strong> Ban open-ended deficit grants for industrial policy; favor revolving credit, guarantees, fixed-price COTS off-takes, and permitting unlocks.</p><p><strong>Constitutional Override:</strong> Interstate corridors after a statutory shot clock + mandatory <strong>host-county revenue sharing</strong>.</p><p><strong>Shearing Layers:</strong> 100-yr foundations + 5-yr modular tech; federal tail-risk carve-out reserved for nuclear, bio, and clearinghouses.</p></div>' +
+              '<div class="bg-white rounded-lg p-6 border border-[#E0DBD0] space-y-3 text-sm text-[#353940]"><h3 class="font-serif-display text-2xl font-semibold">External Interface ($69.4T Foreign Assets)</h3><p><span class="status-dot dot-forest"></span><strong>Harness:</strong> Allied greenfield FDI, patient SWF/pension capital, GENIUS 2.0 settlement demand.</p><p><span class="status-dot dot-ochre"></span><strong>Manage:</strong> Dutch Disease, offshore Treasury rollover risk, passive foreign real-estate bids.</p><p><span class="status-dot dot-rust"></span><strong>Block:</strong> Adversarial control (CFIUS), predatory dumping (Sec. 301/232 + allied waivers).</p></div>' +
+              '<details class="bg-white rounded-lg border border-[#E0DBD0] overflow-hidden"><summary class="px-6 py-4 text-sm font-semibold cursor-pointer hover:bg-[#FAF8F4]">10 Audited Geological Strata</summary><div class="px-6 pb-4 overflow-x-auto"><table class="w-full text-left border-collapse"><tbody>' + strataRows + '</tbody></table></div></details>' +
+            '</div>' +
+            '<div class="tab-panel space-y-5" data-panel="baseline">' +
+              '<div class="bg-white rounded-lg p-6 border border-[#E0DBD0] overflow-x-auto"><h3 class="font-serif-display text-2xl font-semibold mb-3">The 7 Vital Signs (Dec 2026)</h3><table class="w-full text-left border-collapse text-xs"><tbody>' + vitalRows + '</tbody></table></div>' +
+              '<div class="bg-white rounded-lg p-6 border border-[#E0DBD0] text-sm text-[#353940]"><h3 class="font-serif-display text-xl font-semibold mb-2">State Action &amp; Rebalancing</h3><p>State/local governments own <strong>$11.61T</strong> in infrastructure (3.3&times; federal) at 1/10th the debt. Pair <strong>Layer 6 cost-deflation</strong> with the <strong>Tenant-Exit Test</strong> and <strong>Hold-Harmless + Growth-Pool</strong> grant flips.</p></div>' +
+            '</div>' +
+            '<div class="tab-panel space-y-5" data-panel="coalition">' +
+              '<div class="bg-white rounded-lg p-6 border border-[#E0DBD0] space-y-3 text-sm text-[#353940]"><h3 class="font-serif-display text-2xl font-semibold">Dual-Tent Coalition</h3><p><strong>Political Tent:</strong> Abundance Liberals, Anti-Monopolists, Constitutional Federalists, Populist Nationalists, Hamiltonian Reformers.</p><p><strong>Execution Tent:</strong> Engineers, Industrial Builders, Project Finance, State/Compact Officials, Skilled Trades.</p></div>' +
+              '<div class="bg-white rounded-lg p-6 border border-[#E0DBD0] space-y-3 text-sm text-[#353940]"><h3 class="font-serif-display text-2xl font-semibold">Worked Audits</h3><div class="p-4 rounded bg-[#FAF8F4] border border-[#EFECE5]"><strong>Audit #01 · Interstate Transmission:</strong> Enforce BAAJA FERC &ge;230 kV backstop after 24-mo shot clock + host-county revenue sharing + modular GETs.</div><div class="p-4 rounded bg-[#FAF8F4] border border-[#EFECE5]"><strong>Audit #02 · Polar Icebreakers:</strong> 10-yr sunsetted ICE Pact hull waiver with tech transfer, fixed-price COTS off-takes, and modernization of two U.S. yards.</div></div>' +
+            '</div>'
+          );
+        }
+        if (vol.id === 'reclamation-2') {
+          return (
+            '<div class="tab-panel active" data-panel="intro"><div id="deckMount"></div></div>' +
+            '<div class="tab-panel space-y-6" data-panel="pillars">' +
+              '<blockquote class="bg-[#7C3F23] text-white rounded-lg p-6 font-serif-display text-2xl leading-snug"><div class="font-mono-tech text-[10px] uppercase tracking-widest text-[#E6C98B] mb-2">Mountain West Flagship · Macro-Region #6</div>' + escapeHtml(vol.twentyWords) + '</blockquote>' +
+              '<div class="bg-white rounded-lg p-7 border border-[#E0DBD0] space-y-4 text-sm text-[#353940]"><h3 class="font-serif-display text-2xl font-semibold">Five Closed-Loop Physical Pillars</h3><p><strong>Pillar 1 · Firm Baseload First:</strong> 10+ GW EGS geothermal (Fervo Cape Station), Coal-to-Nuclear SMRs, BAAJA FERC &ge;230 kV transmission + host-county revenue sharing.</p><p><strong>Pillar 2 · Pacific Desalination Shield:</strong> 500k–1M AF/yr nuclear-paired SoCal/Baja desal retiring CA Colorado River draws 1:1 upstream, plus water banking and Tribal <em>Winters</em> equity.</p><p><strong>Pillar 3 · SNPLMA 2.0 Land Unlocks:</strong> &lt;1% non-scenic BLM land (zero Parks/wilderness) for starter homes and constitutional Charter Cities. Split: <strong>70% Revolving Fund / 15% Host Counties / 15% Ecological Endowment</strong>.</p><p><strong>Pillar 4 · Critical Minerals &amp; Subterranean Hardening:</strong> 1872 Mining Law grand bargain, <em>Tenant-Exit</em> refining megasites, and hardened compute/plants inside Western granite/basalt.</p><p><strong>Pillar 5 · Active Ecological Engineering:</strong> BDAs, mechanical forest thinning/mass timber, winter cloud seeding, Great Salt Lake recovery, and expanded outdoor recreation.</p></div>' +
+            '</div>' +
+            '<div class="tab-panel space-y-5" data-panel="stack"><div class="bg-white rounded-lg p-7 border border-[#E0DBD0] space-y-4 text-sm text-[#353940]"><h3 class="font-serif-display text-2xl font-semibold">3-Layer Execution Stack</h3><p><strong>Layer 1 · Federal Platform:</strong> BAAJA (2-yr EIS, 150-day litigation), SNPLMA 2.0 (70/15/15), 1872 Mining Law bargain, revolving credit. Zero deficit grants.</p><p><strong>Layer 2 · States, Compacts &amp; SWFs:</strong> CA CEQA/Coastal fast-tracking for desal; interior Charter City acts, 12-mo PUC clocks, and 5–15% Western State SWF slices.</p><p><strong>Layer 3 · Private Builders &amp; Insurers:</strong> EPCs build modular desal/EGS/SMRs; Layer 2 syndicates 30-yr debt; Layer 3 standardizes geotechnical and wildfire surety.</p></div></div>' +
+            '<div class="tab-panel space-y-5" data-panel="defenses"><div class="bg-white rounded-lg p-7 border border-[#E0DBD0] space-y-4 text-sm text-[#353940]"><h3 class="font-serif-display text-2xl font-semibold">Failure-Mode Defenses &amp; J-Curve</h3><p><strong>Months 1–24:</strong> Urban-edge starter-home auctions, reconductoring, canal lining, BDA greening, forest thinning, and SoCal desal permitting.</p><p><strong>Years 3–10:</strong> Utility EGS/SMRs, full Desal Shield, mineral refineries, and hardened subterranean campuses.</p></div></div>' +
+            '<div class="tab-panel" data-panel="subprojects"><div id="subprojectsMount" class="space-y-4"></div></div>' +
+            '<div class="tab-panel" data-panel="checklist"><div id="checklistMount" class="space-y-4"></div></div>'
+          );
+        }
+        return (
+          '<div class="tab-panel active space-y-6" data-panel="overview">' +
+            '<blockquote class="bg-[#17191C] text-white rounded-lg p-6 font-serif-display text-2xl leading-snug"><div class="font-mono-tech text-[10px] uppercase tracking-widest text-[#E6C98B] mb-2">In 20 Words</div>' + escapeHtml(vol.twentyWords) + '</blockquote>' +
+            '<div class="bg-white rounded-lg p-7 border border-[#E0DBD0] space-y-3"><h3 class="font-serif-display text-2xl font-semibold">Overview (' + escapeHtml(vol.version) + ')</h3><p class="text-[15px] text-[#353940] leading-relaxed">' + escapeHtml(vol.twoHundredWords) + '</p></div>' +
+          '</div>' +
+          '<div class="tab-panel" data-panel="checklist"><div id="checklistMount" class="space-y-4"></div></div>'
+        );
+      }
+
+      function buildToolsDrawer(vol) {
+        var h = '';
+        if (vol.agentPack) {
+          h += '<div class="bg-[#17191C] text-white rounded-lg p-4 space-y-3"><div class="font-mono-tech text-[10px] uppercase tracking-widest text-[#E6C98B]">Agent Pack (.md)</div><p class="text-xs text-white/80">Structured plain-English Markdown ready for Claude, Gemini, or ChatGPT.</p><div class="grid grid-cols-2 gap-2"><button type="button" id="btnDownloadPack" class="py-2 rounded text-xs font-semibold bg-[#E6C98B] text-[#17191C] cursor-pointer">Download .md</button><button type="button" id="btnCopyPack" class="py-2 rounded text-xs font-semibold bg-white/10 text-white cursor-pointer">Copy Pack</button></div></div>';
+        }
+        if (getScorecardItems(vol.id)) {
+          h += '<div class="p-4 rounded-lg bg-[#FAF8F4] border border-[#E0DBD0] flex items-center justify-between gap-3"><div><div class="text-xs font-semibold">60-Second Audit Scorecard</div><div class="text-[11px] text-[#6C727C]">Run live checks in Audits view</div></div><button type="button" id="jumpAuditsBtn" class="px-3 py-1.5 rounded bg-white border border-[#CDC6B7] text-xs font-semibold cursor-pointer">Open</button></div>';
+        }
+        if (vol.promptStarters && vol.promptStarters.length) {
+          h += '<div class="space-y-2.5"><div class="font-mono-tech text-[10px] uppercase tracking-wider text-[#6C727C] font-semibold">Prompt Starters</div>' +
+            vol.promptStarters.map(function (ps, i) { return '<div class="p-3 rounded-lg bg-[#FAF8F4] border border-[#E0DBD0] space-y-1.5"><div class="flex items-center justify-between gap-2"><span class="text-xs font-semibold">' + escapeHtml(ps.title) + '</span><button type="button" class="prompt-copy-btn px-2 py-0.5 rounded bg-white border border-[#CDC6B7] text-[10px] font-mono-tech font-semibold cursor-pointer shrink-0" data-pidx="' + i + '">Copy</button></div><p class="text-[11px] text-[#6C727C]">' + escapeHtml(ps.prompt) + '</p></div>'; }).join('') + '</div>';
+        }
+        h += '<div class="p-4 rounded-lg bg-[#FAF8F4] border border-[#E0DBD0] space-y-2.5"><div class="font-mono-tech text-[10px] uppercase tracking-wider text-[#8F6C2E] font-semibold">Contribute a Note or Redline</div><select id="contribTrack" class="w-full px-2.5 py-1.5 rounded border border-[#DED9CD] bg-white text-xs"><option>Track A — Empirical / Historical Note</option><option>Track B — Statutory / Capital-Stack Graft</option><option>Red-Team Challenge</option></select><textarea id="contribNote" rows="3" placeholder="Propose an empirical note, redline, or milestone..." class="w-full px-2.5 py-2 rounded border border-[#DED9CD] bg-white text-xs"></textarea><div class="flex flex-col gap-2"><button type="button" id="btnExportTicket" class="w-full py-2 rounded text-xs font-semibold bg-[#17191C] text-white cursor-pointer">Export Contribution Ticket (.md)</button><a href="https://github.com/energeia777/openstatecraft-us/issues/new?template=redline_submission.yml" target="_blank" rel="noopener noreferrer" class="w-full py-2 rounded text-xs font-semibold text-center border border-[#CDC6B7] bg-white hover:bg-[#EFECE5] text-[#17191C]">Open Redline Issue →</a></div></div>';
+        if (vol.changelog || vol.ledger) {
+          h += '<details class="border border-[#E0DBD0] rounded-lg bg-white overflow-hidden"><summary class="px-4 py-3 text-xs font-semibold cursor-pointer">Changelog &amp; Attribution Ledger</summary><div class="px-4 pb-4 space-y-2 text-[11px] text-[#454A52] border-t border-[#EFECE5] pt-3">' +
+            (vol.changelog ? '<div><strong class="text-[#17191C]">Version History:</strong><ul class="list-disc pl-4 mt-1 space-y-1">' + vol.changelog.map(function (c) { return '<li>' + escapeHtml(c) + '</li>'; }).join('') + '</ul></div>' : '') +
+            (vol.ledger ? '<div><strong class="text-[#17191C]">Attribution:</strong><ul class="list-disc pl-4 mt-1 space-y-1">' + vol.ledger.map(function (l) { return '<li>' + escapeHtml(l) + '</li>'; }).join('') + '</ul></div>' : '') +
+          '</div></details>';
+        }
+        return h;
+      }
+
+      window.openDossier = function (volId, initialTab) {
+        var vol = VOLUMES.find(function (v) { return v.id === volId; }); if (!vol) return;
+        activeVolume = vol;
+        document.getElementById('modalVolLabel').textContent = vol.volLabel;
+        document.getElementById('modalVersion').textContent = vol.version;
+        document.getElementById('modalTitle').textContent = vol.title;
+        document.getElementById('toolsDrawer').classList.remove('open');
+
+        var tabs = getVolumeTabs(vol);
+        var tBar = document.getElementById('readerTabsBar'), tList = document.getElementById('readerTabsList');
+        if (tabs.length) {
+          tBar.classList.remove('hidden');
+          tList.innerHTML = tabs.map(function (t, i) { return '<button type="button" class="reader-tab' + (i === 0 ? ' active' : '') + '" data-tab="' + t.key + '">' + escapeHtml(t.label) + '</button>'; }).join('');
+        } else { tBar.classList.add('hidden'); tList.innerHTML = ''; }
+
+        var content = document.getElementById('readerContent');
+        content.innerHTML = buildReaderBody(vol);
+        if (PRESENTATIONS[vol.id]) { activeDeckState.idx = 0; renderPresentation(vol.id, document.getElementById('deckMount')); }
+        if (vol.checklist && vol.checklist.length) renderChecklist(vol, document.getElementById('checklistMount'));
+        if (vol.id === 'reclamation-2') renderSubprojects(document.getElementById('subprojectsMount'), null);
+
+        var tBtns = tList.querySelectorAll('.reader-tab'), tPanels = content.querySelectorAll('.tab-panel');
+        function act(k) {
+          tBtns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === k); });
+          tPanels.forEach(function (p) { p.classList.toggle('active', p.getAttribute('data-panel') === k); });
+        }
+        tBtns.forEach(function (b) { b.addEventListener('click', function () { act(b.getAttribute('data-tab')); }); });
+        if (initialTab && tabs.some(function (t) { return t.key === initialTab; })) act(initialTab);
+
+        var db = document.getElementById('toolsDrawerBody'); db.innerHTML = buildToolsDrawer(vol);
+        var dl = db.querySelector('#btnDownloadPack'); if (dl) dl.addEventListener('click', function () { downloadMarkdown('open_statecraft_' + vol.id + '.md', vol.agentPack); });
+        var cp = db.querySelector('#btnCopyPack'); if (cp) cp.addEventListener('click', function () { copyTextSafe(vol.agentPack, vol.title + ' Agent Pack copied.'); });
+        var ja = db.querySelector('#jumpAuditsBtn'); if (ja) ja.addEventListener('click', function () { closeDossier(); window.navigateView('audits'); });
+        db.querySelectorAll('.prompt-copy-btn').forEach(function (b) { b.addEventListener('click', function () { copyTextSafe(vol.promptStarters[parseInt(b.getAttribute('data-pidx'), 10)].prompt, 'Prompt starter copied.'); }); });
+        var tk = db.querySelector('#btnExportTicket'); if (tk) tk.addEventListener('click', function () {
+          var note = db.querySelector('#contribNote').value.trim(); if (!note) { showToast('Enter a brief note first.'); return; }
+          downloadMarkdown('ticket_' + vol.id + '.md', ['# OPEN STATECRAFT CONTRIBUTION TICKET', '- **Target Volume:** ' + vol.title + ' (' + vol.version + ')', '- **Track:** ' + db.querySelector('#contribTrack').value, '- **Date:** ' + new Date().toISOString().slice(0, 10), '', '## Proposed Graft / Redline', note].join('\n'));
+          db.querySelector('#contribNote').value = '';
+        });
+
+        document.getElementById('dossierModal').classList.add('open');
+        document.body.style.overflow = 'hidden';
+      };
+
+      function closeDossier() {
+        document.getElementById('dossierModal').classList.remove('open');
+        document.getElementById('toolsDrawer').classList.remove('open');
+        document.body.style.overflow = ''; activeVolume = null;
+      }
+      document.getElementById('closeModalBtn').addEventListener('click', closeDossier);
+      document.getElementById('toggleToolsBtn').addEventListener('click', function () { document.getElementById('toolsDrawer').classList.toggle('open'); });
+      document.getElementById('closeToolsBtn').addEventListener('click', function () { document.getElementById('toolsDrawer').classList.remove('open'); });
+      document.getElementById('dossierModal').addEventListener('click', function (e) { if (e.target.id === 'dossierModal') closeDossier(); });
+      document.addEventListener('keydown', function (e) {
+        if (!activeVolume) return;
+        if (e.key === 'Escape') { var dr = document.getElementById('toolsDrawer'); if (dr.classList.contains('open')) dr.classList.remove('open'); else closeDossier(); }
+        else if (PRESENTATIONS[activeVolume.id] && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+          var dm = document.getElementById('deckMount'); if (!dm || !dm.closest('.tab-panel.active')) return;
+          var slides = PRESENTATIONS[activeVolume.id];
+          if (e.key === 'ArrowRight' && activeDeckState.idx < slides.length - 1) { activeDeckState.idx++; renderPresentation(activeVolume.id, dm); }
+          else if (e.key === 'ArrowLeft' && activeDeckState.idx > 0) { activeDeckState.idx--; renderPresentation(activeVolume.id, dm); }
+        }
+      });
+
+      renderLibrary();
+      renderDataView();
+      renderAuditsView();
+    })();
+  </script>
+</body>
+</html>
