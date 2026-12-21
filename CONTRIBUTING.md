@@ -2,7 +2,7 @@
 
 In the American (Tocquevillean) tradition of voluntary associations, **openstatecraft.us** stays open at the edge for independent specialists, graduate students, engineers, and builders, and tightly curated on the canonical trunk (`v1.x` releases).
 
-This project follows a Linux-kernel curation model: anyone can fork, analyze, draft redlines, or claim a quarterly *Policy Ledger* audit, while the canonical trunk moves only through disciplined editorial review.
+This project follows a Linux-kernel curation model: anyone can fork, analyze, draft redlines, refine the living *Federal Capitalism* system model, or claim a quarterly *Policy Ledger* audit, while the canonical trunk moves only through disciplined editorial review.
 
 ## The Three Hard Merge Gates
 
@@ -27,14 +27,20 @@ Every accepted contribution records two distinct attribution fields in the chang
 Example:
 ```yaml
 originator: "Jane Doe (Energy Systems Lab, Utah)"
-agent_assist: "Reclamation 2.0 Agent Pack v1.6"
+agent_assist: "Reclamation 2.0 Agent Pack"
 ```
 
 ## How to Participate
 
-- **Claim a Policy Ledger row:** Open the [`Claim Policy Ledger Row`](.github/ISSUE_TEMPLATE/claim_policy_ledger.yml) issue template to take responsibility for a quarterly audit of one of the 6 live U.S. industrial policy instruments.
+- **Claim a Policy Ledger row:** Open the [`Claim Policy Ledger Row`](.github/ISSUE_TEMPLATE/claim_policy_ledger.yml) issue template to take responsibility for a quarterly audit of one of the 11 load-bearing U.S. industrial policy pillars.
 - **Submit a redline or sub-project update:** Open the [`Redline / Blueprint Submission`](.github/ISSUE_TEMPLATE/redline_submission.yml) issue template with a concise diff, primary sources, and your attribution tags.
 
 ## Archiving Low-Traction Forks
 
 To keep the canonical library calm, accurate, and easy to scan, experimental sub-projects, working groups, or forks that show no verified primary-source progress or active maintainer response after two quarterly review cycles may be marked **Archived** and moved out of the active navigation. Archived work remains readable in Git history and can be reopened when an active `originator` steps forward.
+
+## Issue Templates
+
+- `.github/ISSUE_TEMPLATE/claim_policy_ledger.yml` — Quarterly audit claim for an **Industrial Policy Tracker** row.
+- `.github/ISSUE_TEMPLATE/redline_submission.yml` — Sub-project one-pager or blueprint redline.
+- `.github/ISSUE_TEMPLATE/architecture_update.yml` — Living **Architecture** update, layer expansion, new blueprint, sub-project, or executable task proposal.
